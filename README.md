@@ -9,9 +9,9 @@
 ### **Build Polished Websites, Full-Stack Products, Backends, Frontends & Databases in One Prompt — With Dynamic Multi-Model Switching (`velomesh/auto`).**
 **Autonomous Internet Capability Engine · Prompt Optimizer · Platform Skill Mesh · RTK & Security Hooks**
 
-### 🌐 **[Live Interactive Product Experience → ritvikchunamari.github.io/velomesh](https://ritvikchunamari.github.io/velomesh/)**
+### 🌐 **[Live Interactive Product Experience → velomesh.pages.dev](https://velomesh.pages.dev/)**
 
-[![Website](https://img.shields.io/badge/Website-Awwwards%20Interactive%20Experience-E5A93C?style=flat&logo=vercel)](https://ritvikchunamari.github.io/velomesh/)
+[![Website](https://img.shields.io/badge/Website-velomesh.pages.dev-5B67F1?style=flat&logo=cloudflarepages&logoColor=white)](https://velomesh.pages.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)

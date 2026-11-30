@@ -162,3 +162,42 @@ test('website renders full 21st.dev Swiss visual sections and preserves workbenc
   assert.ok(kxCss.includes('--bg: #09090c') && kxCss.includes('--kx-accent-solid:') && kxCss.includes('--kx-cyan:'), 'Kinetix styles must use Precision Carbon + Copper-Amber + Spectral Cyan palette');
   assert.ok(kxJs.includes('projectMomentum') && kxJs.includes('commitPostgresRevision'), 'Kinetix must implement momentum projection and revision commits');
 });
+
+test('website uses standalone velomesh.pages.dev domain, self-hosted fonts, and Cloudflare edge headers', () => {
+  const html = readWeb('index.html');
+  const plHtml = readWeb('demos/pulseledger/index.html');
+  const kxHtml = readWeb('demos/kinetix/index.html');
+  const headers = readWeb('_headers');
+  const redirects = readWeb('_redirects');
+  const robots = readWeb('robots.txt');
+  const sitemap = readWeb('sitemap.xml');
+  const ogSvg = readWeb('brand/og-card.svg');
+
+  assert.ok(html.includes('href="https://velomesh.pages.dev/"'), 'index.html must set canonical URL to https://velomesh.pages.dev/');
+  assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png"'), 'index.html must point OG/Twitter image to velomesh.pages.dev');
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), 'index.html must include summary_large_image Twitter card');
+  assert.ok(ogSvg.includes('velomesh.pages.dev') && !ogSvg.includes('ritvikchunamari.github.io'), 'og-card.svg must display velomesh.pages.dev');
+
+  // Zero render-blocking third-party Google Fonts stylesheets; self-hosted variable JetBrains Mono + Switzer
+  for (const [label, doc] of [['index.html', html], ['pulseledger/index.html', plHtml], ['kinetix/index.html', kxHtml]]) {
+    assert.ok(!doc.includes('fonts.googleapis.com'), `${label} must not depend on render-blocking fonts.googleapis.com`);
+    assert.ok(doc.includes('JetBrainsMono-Variable-latin.woff2'), `${label} must preload self-hosted JetBrainsMono-Variable-latin.woff2`);
+  }
+  assert.ok(fs.existsSync(path.join(WEB_DIR, 'fonts', 'JetBrainsMono-Variable-latin.woff2')), 'JetBrainsMono-Variable-latin.woff2 must exist');
+
+  // Cloudflare Pages edge headers & SEO routing
+  for (const requiredHeader of [
+    'X-Content-Type-Options: nosniff',
+    'X-Frame-Options: SAMEORIGIN',
+    'Strict-Transport-Security:',
+    'Content-Security-Policy:',
+    'Cache-Control: public, max-age=31536000, immutable'
+  ]) {
+    assert.ok(headers.includes(requiredHeader), `_headers must define ${requiredHeader}`);
+  }
+  assert.ok(redirects.includes('/pulseledger /demos/pulseledger/ 301'), '_redirects must map /pulseledger shortcut');
+  assert.ok(redirects.includes('/kinetix /demos/kinetix/ 301'), '_redirects must map /kinetix shortcut');
+  assert.ok(robots.includes('https://velomesh.pages.dev/sitemap.xml'), 'robots.txt must reference velomesh.pages.dev sitemap');
+  assert.ok(sitemap.includes('https://velomesh.pages.dev/demos/pulseledger/'), 'sitemap.xml must include PulseLedger demo');
+  assert.ok(sitemap.includes('https://velomesh.pages.dev/demos/kinetix/'), 'sitemap.xml must include Kinetix demo');
+});
