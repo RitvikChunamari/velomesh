@@ -1,4 +1,11 @@
 /* Hallmark · theme: achromatic Swiss noir · polarity: dark · surface: pure monochrome · posture: restrained · nav: sticky-dropdown · footer: halftone-wordmark · hero: lattice-mesh */
+.v5-list { border-top: 1px solid var(--rule-strong); }
+.v5-list article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--rule); }
+.v5-list h3 { margin: 0; color: var(--ink); font-size: 1.15rem; }
+.v5-list p, .v5-note { margin: 0; color: var(--ink-secondary); line-height: 1.6; }
+.v5-note { margin: 1.5rem 0 1rem; max-width: 75ch; }
+.v5-list code, .v5-note code { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .v5-list article { grid-template-columns: minmax(0, 1fr); gap: .6rem; } }
 @font-face {
   font-family: 'Switzer';
   src: url('./fonts/Switzer-400.woff2') format('woff2');

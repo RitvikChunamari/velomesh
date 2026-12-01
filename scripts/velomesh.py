@@ -1764,6 +1764,50 @@ def cmd_claude(extra_args: list[str], port: int = 4190):
     os.execvpe(claude_bin, launch_args, env)
 
 
+def cmd_sync_rules(args):
+    script = Path(__file__).resolve().parent / "rule-sync.mjs"
+    payload = {"repoPath": str(Path(args.repo).resolve()), "apply": args.apply,
+               "check": args.check, "initialRules": rule_body()}
+    env = os.environ.copy()
+    env["VELOMESH_RULE_MODULE"] = script.as_uri()
+    program = ("let s='';for await(const c of process.stdin)s+=c;"
+               "try {const {syncRules}=await import(process.env.VELOMESH_RULE_MODULE);"
+               "const r=syncRules(JSON.parse(s));console.log(JSON.stringify(r,null,2));"
+               "process.exitCode=r.ok?0:1;}catch(e){"
+               "console.log(JSON.stringify({ok:false,code:e.code,error:e.message,diffs:e.diffs||[]},null,2));"
+               "process.exitCode=2;}")
+    return subprocess.run([_node_binary(), "--input-type=module", "-e", program],
+                          input=json.dumps(payload), text=True, env=env).returncode
+
+
+def cmd_verify_diff(args):
+    script = Path(__file__).resolve().parent / "adversarial-verify.mjs"
+    commands = None
+    if args.test_command:
+        commands = []
+        for value in args.test_command:
+            try:
+                command = json.loads(value)
+            except ValueError as exc:
+                raise RuntimeError("--test-command must be a JSON argv array") from exc
+            if not isinstance(command, list) or not command or not all(isinstance(x, str) and x for x in command):
+                raise RuntimeError("--test-command must be a nonempty JSON string array")
+            commands.append(command)
+    payload = {"repoPath": str(Path(args.repo).resolve()), "authorModel": args.author_model,
+               "timeoutMs": args.timeout_ms}
+    if commands is not None:
+        payload["testCommands"] = commands
+    env = os.environ.copy()
+    env["VELOMESH_VERIFY_MODULE"] = script.as_uri()
+    program = ("let s='';for await(const c of process.stdin)s+=c;"
+               "const {verifyDiffAdversarial}=await import(process.env.VELOMESH_VERIFY_MODULE);"
+               "const r=await verifyDiffAdversarial(JSON.parse(s));"
+               "process.stdout.write(JSON.stringify(r,null,2)+'\\n');"
+               "process.exitCode=r.verdict==='PASS'?0:1;")
+    return subprocess.run([_node_binary(), "--input-type=module", "-e", program],
+                          input=json.dumps(payload), text=True, env=env).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description="VeloMesh universal multi-model orchestrator and capability engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1798,6 +1842,16 @@ def main():
     p.add_argument("--port", type=int, default=int(os.environ.get("VELOMESH_PORT", "4190")))
     p = sub.add_parser("claude", help="Launch Claude Code scoped cleanly to VeloMesh velomesh/auto without overwriting OAuth")
     p.add_argument("--port", type=int, default=int(os.environ.get("VELOMESH_PORT", "4190")))
+    p = sub.add_parser("sync-rules", help="Check or apply the bidirectional repository rule lock")
+    modes = p.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--check", action="store_true")
+    modes.add_argument("--apply", action="store_true")
+    p.add_argument("--repo", default=os.getcwd())
+    p = sub.add_parser("verify-diff", help="Adversarial review and tests in a disposable git worktree")
+    p.add_argument("--repo", default=os.getcwd())
+    p.add_argument("--author-model", required=True)
+    p.add_argument("--test-command", action="append", help="Repeatable JSON argv array; no shell expansion")
+    p.add_argument("--timeout-ms", type=int, default=120000)
     sub.add_parser("uninstall-rules", help="Remove managed rules from all harness configurations")
     sub.add_parser("status", help="Show manifest and destination paths")
     sub.add_parser("catalog", help="Show curated upstream repositories")
@@ -1805,7 +1859,11 @@ def main():
     if args.command != "claude" and unknown:
         parser.error(f"unrecognized arguments: {' '.join(unknown)}")
     try:
-        if args.command == "setup":
+        if args.command == "sync-rules":
+            sys.exit(cmd_sync_rules(args))
+        elif args.command == "verify-diff":
+            sys.exit(cmd_verify_diff(args))
+        elif args.command == "setup":
             setup(args)
         elif args.command == "sync":
             bundled = install_bundled_skills()

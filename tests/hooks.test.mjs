@@ -106,6 +106,16 @@ test('hooks.mjs pre-tool blocks destructive/exfil commands and recommends RTK / 
   );
 });
 
+test('hooks append context only to latest user payload without changing system prefix', async () => {
+  const messages = [{ role: 'system', content: 'stable rules' }, { role: 'user', content: 'first' }, { role: 'assistant', content: 'ok' }, { role: 'user', content: 'patch the file' }];
+  const result = await runHook('prompt-submit', { prompt: 'patch the file', messages });
+  assert.equal(result.injectionTarget, 'latest_user_tail');
+  assert.deepEqual(result.messages.slice(0, 3), messages.slice(0, 3));
+  assert.ok(result.messages.at(-1).content.startsWith('patch the file'));
+  assert.match(result.messages.at(-1).content, /VeloMesh/);
+  assert.equal(result.system, undefined);
+});
+
 test('hooks.mjs post-tool flags AI-slop CSS/HTML anti-patterns and status reports catalog', async () => {
   const postRes = await runHook('post-tool', {
     hook_event_name: 'PostToolUse',

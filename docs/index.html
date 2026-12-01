@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://velomesh.pages.dev/brand/og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="VeloMesh Super-Tool v4.4 — One prompt. Full-stack shipped." />
+  <meta property="og:image:alt" content="VeloMesh Super-Tool v5.0 — One prompt. Full-stack shipped." />
   <meta property="og:url" content="https://velomesh.pages.dev/" />
 
   <meta name="twitter:card" content="summary_large_image" />
@@ -196,6 +196,7 @@
           </li>
 
           <li><a href="#model-orchestrator" class="nav-direct-link">Orchestrator</a></li>
+          <li><a href="#v5-engine" class="nav-direct-link">v5.0</a></li>
           <li><a href="#super-tool-lab" class="nav-direct-link">Super-Tool</a></li>
           <li><a href="#execution-flow" class="nav-direct-link">Process</a></li>
           <li><a href="#workbench" class="nav-direct-link">Workbench</a></li>
@@ -231,7 +232,7 @@
           <div class="hero-copy-col">
             <div class="hero-brand-pill">
               <img src="./brand/velomesh-icon-tile.svg" width="22" height="22" alt="VeloMesh" />
-              <span>VeloMesh Super-Tool · v4.4</span>
+              <span>VeloMesh Super-Tool · v5.0</span>
             </div>
 
             <h1 class="hero-headline">
@@ -269,6 +270,22 @@
             <li>Zero Runtime Dependencies</li>
           </ul>
         </div>
+      </section>
+
+      <section id="v5-engine" class="content-section" aria-labelledby="v5-heading">
+        <div class="section-split-head">
+          <h2 id="v5-heading" class="section-heading">A more accountable routing engine.</h2>
+          <p class="section-subcopy">VeloMesh v5.0 pairs cache-aware sessions with measured routing and fail-closed verification. Node.js 18+ and Python 3.9+ use standard libraries; no new runtime packages.</p>
+        </div>
+        <div class="v5-list">
+          <article><h3>Prefix-locked sessions</h3><p>Reuse the session ID to keep static instructions and tool schemas stable; dynamic context goes at the latest user-message tail. Prefix drift returns HTTP 409. A warm session can retain its orchestrator instead of switching; an unchanged prefix is not proof of a provider cache hit. Sessions expire after one hour idle and restart cold.</p></article>
+          <article><h3>Strict routing &amp; adaptive harness</h3><p>Architecture and security do not silently fall back to small or unknown-capability models. Real upstream failures return HTTP 503; simulation requires <code>--simulate</code>. For small or local models, optional catalog blocks are removed while core tools and instructions remain; oversized core harnesses are rejected. The 4,000-token bound uses conservative UTF-8 byte accounting, includes dynamic tails and excludes conversation history.</p></article>
+          <article><h3>Empirical routing</h3><p>Five verified, priced observations per model, repository and phase are required before selecting the cheapest passing model. Unknown costs and cache results remain unknown; simulation and skipped-only or unrecognized test runs do not qualify. Test execution still requires <code>AGENT_FUSION_ENABLE_CHECKS=1</code>.</p></article>
+          <article><h3>Rule lock</h3><p>Managed blocks synchronize across Claude, Cursor, Codex, Copilot and Antigravity rules. Conflicting edits fail with section diffs; text outside managed markers is preserved. <code>sync-rules --check</code> does not write.</p></article>
+          <article><h3>Adversarial verification</h3><p><code>verify-diff</code> snapshots staged, unstaged and nonignored untracked changes into a disposable worktree, runs explicit test commands and requests a real cross-family review. Missing tests or reviewers, failures and timeouts return <code>BLOCK</code>. Worktrees are not an OS sandbox: run only trusted tests.</p></article>
+        </div>
+        <p class="v5-note">Pricing must be configured explicitly; no live prices are bundled. Cache savings depend on provider-reported usage and configured rates. Hosts consuming only <code>additionalContext</code> must honor the latest-user-tail placement contract.</p>
+        <a class="hero-inline-link" href="https://github.com/RitvikChunamari/velomesh#v50--zero-cache-bust-empirical-cross-harness-engine">Read the v5.0 documentation</a>
       </section>
 
       <!-- 21ST.DEV BENTO GRID ARCHITECTURE MATRIX (REPLACES SYMBOL GRID) -->
@@ -381,7 +398,7 @@ USING (tenant_id = current_setting('app.tenant')::uuid);</pre>
         <div class="section-split-head">
           <h2 class="section-heading">Select velomesh/auto once. Route native platform models.</h2>
           <p class="section-subcopy">
-            VeloMesh discovers the actual models installed on your platform (<code>~/.codex/models_cache.json</code>, OpenCode routers, Claude Code, and Antigravity tiers), skips offline endpoints, and switches real models mid-execution via Responses SSE and <code>-m &lt;model&gt;</code> CLI execution.
+            VeloMesh can discover available platform models and route requests through supported transports. Cache-aware session retention can prevent a switch. The trace below is illustrative, not live host telemetry.
           </p>
         </div>
 
@@ -389,7 +406,7 @@ USING (tenant_id = current_setting('app.tenant')::uuid);</pre>
           <div class="orch-left-panel">
             <div class="orch-block-head">
               <span class="bento-index">Platform-Native Model Discovery</span>
-              <span class="orch-status-label">Live Host Routing Active</span>
+              <span class="orch-status-label">Illustrative routing example</span>
             </div>
 
             <div class="orch-harness-tabs" role="tablist" aria-label="Select Coding Harness">
@@ -484,7 +501,7 @@ USING (tenant_id = current_setting('app.tenant')::uuid);</pre>
         <div class="section-split-head">
           <h2 class="section-heading">Platform skills, prompt optimization, and popular hooks built in.</h2>
           <p class="section-subcopy">
-            VeloMesh indexes every skill already installed across your coding agents, enriches raw prompts automatically before execution, and wires RTK token compression alongside deterministic security and UI gates.
+            Explore an illustrative local prompt optimizer and hook examples. This demo does not inspect your installed skills or execute hooks.
           </p>
         </div>
 
@@ -642,7 +659,7 @@ USING (tenant_id = current_setting('app.tenant')::uuid);</pre>
         <div class="section-split-head">
           <h2 class="section-heading">Six layers compiled from one elaborated prompt.</h2>
           <p class="section-subcopy">
-            Choose a full-stack blueprint below or edit the prompt directly, then switch across the synthesized files in the left rail.
+            Explore illustrative, prewritten blueprint snippets and interactive demo apps. Editing the prompt selects an example; it does not generate or verify a project.
           </p>
         </div>
 
@@ -918,6 +935,7 @@ USING (tenant_id = current_setting('app.tenant')::uuid);</pre>
       </details>
 
       <nav class="drawer-links" aria-label="Mobile Quick Navigation">
+        <a href="#v5-engine" class="drawer-link-row"><span>VeloMesh v5.0</span><span>↗</span></a>
         <a href="#architecture-bento" class="drawer-link-row"><span>01 Architecture Matrix</span><span>↗</span></a>
         <a href="#model-orchestrator" class="drawer-link-row"><span>02 Multi-Model Orchestrator</span><span>↗</span></a>
         <a href="#super-tool-lab" class="drawer-link-row"><span>03 Prompt Optimizer &amp; Hooks</span><span>↗</span></a>

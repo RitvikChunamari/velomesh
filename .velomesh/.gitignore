@@ -1,0 +1,4 @@
+# Local measurements are not team rules and may identify local models.
+routing-ledger.jsonl
+gateway-telemetry.jsonl
+*.verification.lock

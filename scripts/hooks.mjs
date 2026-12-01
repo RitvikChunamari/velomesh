@@ -7,6 +7,7 @@ import { recall } from './state.mjs';
 import { routeTask } from './router.mjs';
 import { optimizePrompt } from './prompt-optimizer.mjs';
 import { resolveCliBinary } from './model-router.mjs';
+import { appendDynamicContext } from './cache-economics.mjs';
 
 export const VELOMESH_HOOK_CATALOG = [
   {
@@ -233,7 +234,7 @@ function evaluateInvocation(event, mode) {
 
   const memo = recall(ws, 5).map((x) => `[${x.kind}] ${x.text.slice(0, 200)}`).join('\n');
   const rtkStatus = resolveCliBinary('rtk') ? 'RTK Token Killer active' : 'install rtk for 60-90% CLI output compression';
-  const instruction = `# VeloMesh v4.3 (Always-On Super-Tool: Platform Skills + Prompt Optimizer + Multi-Model Switcher + Hooks)
+  const instruction = `# VeloMesh v5.0 (Always-On Super-Tool: Platform Skills + Prompt Optimizer + Multi-Model Switcher + Hooks)
 You are powered by VeloMesh (${rtkStatus}). Autonomously orchestrate every task:
 1. **One Prompt Builds Everything:** Compose platform & mesh skills across Frontend UI, Motion (GSAP/Canvas/WebGL), Backend APIs, PostgreSQL/Supabase RLS, and Playwright QA.
 2. **Vision Elaboration Rule (VeloMesh Cannot Read Your Mind):** If a build prompt is underspecified, ask 2-3 high-leverage clarifying questions via 'brainstorming' before generating code; once elaborated, ship end-to-end.
@@ -295,6 +296,12 @@ if (mode === 'status') {
         out = evaluatePostTool(event);
       } else {
         out = evaluateInvocation(event, mode);
+      }
+      const context = out.hookSpecificOutput?.additionalContext || out.injectSteps?.[0]?.ephemeralMessage;
+      if (context) {
+        out.injectionTarget = 'latest_user_tail';
+        if (Array.isArray(event.messages)) out.messages = appendDynamicContext(event.messages, context);
+        if (out.injectSteps) out.injectSteps = out.injectSteps.map(step => ({ ...step, role: 'user', position: 'tail' }));
       }
       process.stdout.write(JSON.stringify(out) + '\n');
     } catch {

@@ -17,6 +17,11 @@ import {
 } from './model-router.mjs';
 import { discover } from './catalog.mjs';
 import { optimizePrompt } from './prompt-optimizer.mjs';
+import { createTurnRuntime, setReceiptHeaders, appendAudit } from './gateway-runtime.mjs';
+import { normalizeUsage } from './provider-usage.mjs';
+import { renderLedgerHud } from './routing-hud.mjs';
+import { slimHarness, computePrefixHash } from './cache-economics.mjs';
+import { isModelAllowedForTier } from './model-router.mjs';
 
 export const VELOMESH_ASCII_EMBLEM = [
   ' ██╗   ██╗ ███╗   ███╗   VELOMESH ORCHESTRATOR GATEWAY // velomesh/auto',
@@ -67,23 +72,24 @@ function flattenContentParts(content) {
 
 function normalizeOpenAIMessages(body) {
   if (Array.isArray(body.messages)) {
-    return body.messages.map((m) => ({
-      role: m?.role || 'user',
-      content: flattenContentParts(m?.content)
-    }));
+    return structuredClone(body.messages);
   }
-  if (typeof body.input === 'string') return [{ role: 'user', content: body.input }];
+  if (typeof body.input === 'string') return [...(body.instructions ? [{ role: 'developer', content: body.instructions }] : []), { role: 'user', content: body.input }];
   if (Array.isArray(body.input)) {
-    const out = [];
+    const out = body.instructions ? [{ role: 'developer', content: body.instructions }] : [];
     for (const item of body.input) {
       if (!item || typeof item !== 'object') continue;
       if (item.type === 'function_call_output' || item.type === 'tool_result') {
-        out.push({ role: 'tool', content: flattenContentParts(item.output ?? item.content) });
+        out.push({ role: 'tool', tool_call_id: item.call_id || item.tool_use_id, content: item.output ?? item.content });
         continue;
       }
-      const role = item.role || (item.type === 'message' ? 'user' : 'user');
-      const text = flattenContentParts(item.content);
-      if (text) out.push({ role, content: text });
+      if (item.type === 'function_call') {
+        out.push({ role: 'assistant', content: null, tool_calls: [{ id: item.call_id, type: 'function', function: { name: item.name, arguments: item.arguments } }] });
+        continue;
+      }
+      const role = item.role || 'user';
+      const content = Array.isArray(item.content) ? item.content.map(part => part.type === 'input_text' ? { ...part, type: 'text' } : part) : item.content;
+      out.push({ role, content });
     }
     return out;
   }
@@ -96,15 +102,12 @@ function normalizeAnthropicMessages(body) {
   if (body.system) {
     out.push({
       role: 'system',
-      content: typeof body.system === 'string' ? body.system : JSON.stringify(body.system)
+      content: structuredClone(body.system)
     });
   }
   if (Array.isArray(body.messages)) {
     for (const m of body.messages) {
-      out.push({
-        role: m.role || 'user',
-        content: m.content
-      });
+      out.push(structuredClone(m));
     }
   }
   return out;
@@ -141,7 +144,7 @@ function promptFromMessages(messages) {
   return combined.length > 24000 ? combined.slice(-24000) : combined;
 }
 
-function runCliBridge(provider, prompt, { model = '', phase = 'implementation', env = process.env, homeDir = os.homedir(), timeoutMs = 45000 } = {}) {
+function runCliBridge(provider, prompt, { model = '', phase = 'implementation', env = process.env, homeDir = os.homedir(), cwd = process.cwd(), timeoutMs = 45000 } = {}) {
   return new Promise((resolve, reject) => {
     const cmdPath = resolveCliBinary(provider, env, homeDir);
     if (!cmdPath) return reject(new Error(`CLI binary not found for provider: ${provider}`));
@@ -176,7 +179,7 @@ function runCliBridge(provider, prompt, { model = '', phase = 'implementation', 
         outFile,
         prompt
       ];
-      const child = execFile(cmdPath, args, { env: childEnv, timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
+      const child = execFile(cmdPath, args, { env: childEnv, cwd, timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
         let text = '';
         try {
           if (fs.existsSync(outFile)) {
@@ -204,7 +207,7 @@ function runCliBridge(provider, prompt, { model = '', phase = 'implementation', 
     const args = argsMap[provider];
     if (!args) return reject(new Error(`Unsupported CLI bridge provider: ${provider}`));
 
-    const child = execFile(cmdPath, args, { env: childEnv, timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
+    const child = execFile(cmdPath, args, { env: childEnv, cwd, timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) return reject(new Error(stderr?.trim() || err.message));
       const text = String(stdout || '').trim();
       if (!text) return reject(new Error(`${provider} returned empty output`));
@@ -218,7 +221,10 @@ async function callUpstreamApi({ endpoint, model, messages, maxTokens = 4096, to
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
-    if (endpoint.includes('anthropic.com')) {
+    const target = new URL(endpoint);
+    const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname);
+    if (target.username || target.password || (target.protocol !== 'https:' && !(loopback && target.protocol === 'http:'))) throw new Error('Unsafe upstream URL');
+    if (target.hostname === 'api.anthropic.com') {
       const apiKey = env.ANTHROPIC_API_KEY;
       if (!apiKey) throw new Error('ANTHROPIC_API_KEY missing');
       const systemMsg = messages.find((m) => m.role === 'system')?.content;
@@ -236,6 +242,7 @@ async function callUpstreamApi({ endpoint, model, messages, maxTokens = 4096, to
           'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify(anthPayload),
+        redirect: 'error',
         signal: controller.signal
       });
       if (!res.ok) throw new Error(`Upstream HTTP ${res.status}`);
@@ -249,13 +256,11 @@ async function callUpstreamApi({ endpoint, model, messages, maxTokens = 4096, to
           type: 'function',
           function: { name: c.name, arguments: JSON.stringify(c.input || {}) }
         }));
-      return { text, toolCalls, usage: { inputTokens: data.usage?.input_tokens || 12, outputTokens: data.usage?.output_tokens || 32 } };
+      return { text, toolCalls, usage: normalizeUsage(data.usage, 'anthropic') };
     }
 
-    let apiKey = env.OPENAI_API_KEY || env.VELOMESH_API_KEY || 'velomesh-local';
-    if (endpoint.includes('api.x.ai')) apiKey = env.XAI_API_KEY || apiKey;
-    else if (endpoint.includes('generativelanguage.googleapis.com')) apiKey = env.GEMINI_API_KEY || apiKey;
-    else if (endpoint.includes('openrouter.ai')) apiKey = env.OPENROUTER_API_KEY || apiKey;
+    const keyNames = { 'api.openai.com': 'OPENAI_API_KEY', 'api.x.ai': 'XAI_API_KEY', 'generativelanguage.googleapis.com': 'GEMINI_API_KEY', 'openrouter.ai': 'OPENROUTER_API_KEY' };
+    const apiKey = keyNames[target.hostname] ? env[keyNames[target.hostname]] : loopback ? env.VELOMESH_API_KEY || 'velomesh-local' : undefined;
 
     const normalizedUrl = endpoint.endsWith('/chat/completions')
       ? endpoint
@@ -271,10 +276,11 @@ async function callUpstreamApi({ endpoint, model, messages, maxTokens = 4096, to
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        authorization: `Bearer ${apiKey}`
+        ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {})
       },
       body: JSON.stringify(openaiPayload),
-      signal: controller.signal
+      redirect: 'error',
+        signal: controller.signal
     });
     if (!res.ok) throw new Error(`Upstream HTTP ${res.status}`);
     const data = await res.json();
@@ -284,17 +290,14 @@ async function callUpstreamApi({ endpoint, model, messages, maxTokens = 4096, to
     return {
       text,
       toolCalls,
-      usage: {
-        inputTokens: data.usage?.prompt_tokens || 12,
-        outputTokens: data.usage?.completion_tokens || 32
-      }
+      usage: normalizeUsage(data.usage, 'openai')
     };
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function executeTurn(decision, messages, { simulate = false, tools, toolChoice, temperature, topP, maxTokens, env = process.env, homeDir = os.homedir() } = {}) {
+export async function executeTurn(decision, messages, { simulate = false, tools, toolChoice, temperature, topP, maxTokens, cwd = process.cwd(), env = process.env, homeDir = os.homedir(), harnessContextBytes = 0, failClosedTiers = ['architecture', 'security'] } = {}) {
   const promptText = promptFromMessages(messages);
   const attempts = [
     {
@@ -311,7 +314,7 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
   let failoverCount = 0;
   const cliFailCounts = new Map();
 
-  if (simulate || decision.transport === 'simulator') {
+  if (simulate) {
     const text = `[VeloMesh Orchestrator -> ${decision.selectedModel} (${decision.phase})] ${decision.switchReason}. Simulated execution complete (antigravityTier=${decision.antigravityTier}, switched=${decision.switched}).`;
     return {
       text,
@@ -326,16 +329,21 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
 
   for (let i = 0; i < attempts.length; i++) {
     const step = attempts[i];
+    if (!isModelAllowedForTier(step.model, decision.policyPhase || decision.phase, failClosedTiers) || !isModelAllowedForTier(step.upstreamModel || step.model, decision.policyPhase || decision.phase, failClosedTiers)) continue;
     if (i > 0) failoverCount += 1;
 
     try {
+      const harness = slimHarness({ messages, tools: tools || [], model: step.upstreamModel || step.model, phase: decision.phase });
+      if (harness.toolsetTier === 'core' && harness.estimatedTokens + harnessContextBytes > 4000) throw new Error('Harness budget exceeded');
+      const chosenTool = toolChoice?.function?.name || toolChoice?.name;
+      if (chosenTool && !harness.tools.some(t => (t.function?.name || t.name) === chosenTool)) throw new Error('Requested tool excluded by harness policy');
       if ((step.transport === 'api' || step.transport === 'local-router') && step.endpoint) {
         const result = await callUpstreamApi({
           endpoint: step.endpoint,
           model: step.upstreamModel || step.model,
-          messages,
+          messages: harness.messages,
           maxTokens: maxTokens || 4096,
-          tools,
+          tools: harness.tools,
           toolChoice,
           temperature,
           topP,
@@ -348,7 +356,9 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
           upstreamModel: step.upstreamModel || step.model,
           transport: step.transport,
           failoverCount,
-          usage: result.usage
+          usage: result.usage,
+          prefixHash: computePrefixHash(harness),
+          toolsetTier: harness.toolsetTier
         };
       }
       if (step.transport === 'cli' && step.cliProvider && env.VELOMESH_ENABLE_CLI_BRIDGE !== '0') {
@@ -357,11 +367,12 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
         }
         const chosenModel = step.upstreamModel || step.model;
         try {
-          const text = await runCliBridge(step.cliProvider, promptText, {
+          const text = await runCliBridge(step.cliProvider, harness.messages.map(m => `${String(m.role).toUpperCase()}: ${typeof m.content === 'string' ? m.content : JSON.stringify(m.content)}`).join('\n\n'), {
             model: chosenModel,
             phase: decision.phase,
             env,
-            homeDir
+            homeDir,
+            cwd
           });
           return {
             text,
@@ -370,10 +381,9 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
             upstreamModel: chosenModel,
             transport: 'cli',
             failoverCount,
-            usage: {
-              inputTokens: Math.max(8, Math.ceil(promptText.length / 4)),
-              outputTokens: Math.max(8, Math.ceil(text.length / 4))
-            }
+            usage: { inputTokens: null, outputTokens: null, cachedTokens: null, cacheCreationTokens: null },
+            prefixHash: computePrefixHash(harness),
+            toolsetTier: harness.toolsetTier
           };
         } catch (cliErr) {
           cliFailCounts.set(step.cliProvider, (cliFailCounts.get(step.cliProvider) || 0) + 1);
@@ -385,16 +395,7 @@ async function executeTurn(decision, messages, { simulate = false, tools, toolCh
     }
   }
 
-  const fallbackText = `[VeloMesh Orchestrator -> ${decision.selectedModel} (${decision.phase})] Upstream endpoints unavailable or unauthenticated; returned deterministic orchestration trace (${decision.switchReason}).`;
-  return {
-    text: fallbackText,
-    toolCalls: [],
-    executedModel: decision.selectedModel,
-    upstreamModel: decision.upstreamModel || decision.selectedModel,
-    transport: 'simulator',
-    failoverCount,
-    usage: { inputTokens: Math.max(8, Math.ceil(promptText.length / 4)), outputTokens: Math.ceil(fallbackText.length / 4) }
-  };
+  throw Object.assign(new Error('Upstream unavailable; fail-closed execution refused'), { statusCode: 503, fallbackReason: 'upstream_unavailable', failoverCount });
 }
 
 function setVeloMeshHeaders(res, decision, execution) {
@@ -573,15 +574,22 @@ function sendOpenAIResponsesSSE(res, model, text, usage) {
 }
 
 export function createGatewayServer(options = {}) {
+  const runTurn = createTurnRuntime(options, options.selectRoute || selectModelForTurn, options.execute || executeTurn);
   const server = http.createServer(async (req, res) => {
     const urlPath = (req.url || '/').split('?')[0];
-
+    res.routingReceipt = { intended_tier: 'none', selected_model: 'none', fallback_reason: null, escalation_event: null, cache_preserved: true, estimated_usd_saved: 0 };
+    setReceiptHeaders(res, res.routingReceipt);
+    res.once('finish', () => {
+      if (options.record === false) return;
+      try { appendAudit(path.resolve(options.repoPath || process.cwd()), { timestamp: new Date().toISOString(), ...res.routingReceipt, http_status: res.statusCode }); }
+      catch { process.stderr.write('VeloMesh: routing telemetry write failed\n'); }
+    });
     try {
       if (req.method === 'GET' && (urlPath === '/health' || urlPath === '/v1/status')) {
         return sendJson(res, 200, {
           ok: true,
           service: 'velomesh-gateway',
-          version: '4.3.0',
+          version: '5.0.0',
           emblem: '/brand/velomesh-mark.svg',
           models: VELOMESH_MODELS,
           upstreams: discoverUpstreams({ ...options, checkClis: options.checkClis ?? !options.simulate }),
@@ -625,9 +633,14 @@ export function createGatewayServer(options = {}) {
           requestedModel: body.model || 'velomesh/auto',
           previousModel: body.previousModel || req.headers['x-velomesh-previous-model'] || null,
           previousFamily: body.previousFamily || req.headers['x-velomesh-previous-family'] || null,
+          repoPath: options.repoPath || process.cwd(),
+          env: options.env || process.env,
+          homeDir: options.homeDir || os.homedir(),
           checkClis: options.checkClis ?? !options.simulate,
           record: options.record !== false
         });
+        Object.assign(res.routingReceipt, { intended_tier: decision.phase, selected_model: decision.selectedModel, escalation_event: decision.switched ? 'route_proposal' : null });
+        setReceiptHeaders(res, res.routingReceipt);
         return sendJson(res, 200, decision);
       }
 
@@ -641,30 +654,15 @@ export function createGatewayServer(options = {}) {
           requestedModel: body.model || 'velomesh/auto',
           checkClis: options.checkClis ?? !options.simulate
         });
+        if (result.modelRoute) Object.assign(res.routingReceipt, { intended_tier: result.modelRoute.phase, selected_model: result.modelRoute.selectedModel });
+        setReceiptHeaders(res, res.routingReceipt);
         return sendJson(res, 200, result);
       }
 
       if (req.method === 'POST' && (urlPath === '/v1/chat/completions' || urlPath === '/v1/responses')) {
         const body = await readJsonBody(req);
         const messages = normalizeOpenAIMessages(body);
-        const forceSim = Boolean(options.simulate || req.headers['x-velomesh-simulate'] === '1');
-        const decision = selectModelForTurn({
-          messages,
-          prompt: typeof body.prompt === 'string' ? body.prompt : '',
-          requestedModel: body.model || 'velomesh/auto',
-          previousModel: req.headers['x-velomesh-previous-model'] || body.previousModel || null,
-          previousFamily: req.headers['x-velomesh-previous-family'] || body.previousFamily || null,
-          checkClis: options.checkClis ?? !forceSim,
-          record: options.record !== false
-        });
-        const execution = await executeTurn(decision, messages, {
-          simulate: forceSim,
-          tools: body.tools,
-          toolChoice: body.tool_choice,
-          temperature: body.temperature,
-          topP: body.top_p,
-          maxTokens: body.max_tokens || body.max_output_tokens
-        });
+        const { decision, execution } = await runTurn(body, messages, req, res);
         setVeloMeshHeaders(res, decision, execution);
 
         if (body.stream === true && urlPath === '/v1/chat/completions') {
@@ -724,23 +722,7 @@ export function createGatewayServer(options = {}) {
       if (req.method === 'POST' && urlPath === '/v1/messages') {
         const body = await readJsonBody(req);
         const messages = normalizeAnthropicMessages(body);
-        const forceSim = Boolean(options.simulate || req.headers['x-velomesh-simulate'] === '1');
-        const decision = selectModelForTurn({
-          messages,
-          requestedModel: body.model || 'velomesh/auto',
-          previousModel: req.headers['x-velomesh-previous-model'] || null,
-          previousFamily: req.headers['x-velomesh-previous-family'] || null,
-          checkClis: options.checkClis ?? !forceSim,
-          record: options.record !== false
-        });
-        const execution = await executeTurn(decision, messages, {
-          simulate: forceSim,
-          tools: body.tools,
-          toolChoice: body.tool_choice,
-          temperature: body.temperature,
-          topP: body.top_p,
-          maxTokens: body.max_tokens
-        });
+        const { decision, execution } = await runTurn(body, messages, req, res);
         setVeloMeshHeaders(res, decision, execution);
 
         if (body.stream === true) {
@@ -773,7 +755,10 @@ export function createGatewayServer(options = {}) {
 
       return sendJson(res, 404, { error: { message: `Not found: ${req.method} ${urlPath}`, type: 'not_found' } });
     } catch (err) {
-      return sendJson(res, 400, { error: { message: String(err.message || err), type: 'invalid_request_error' } });
+      res.routingReceipt.fallback_reason = err.fallbackReason || 'request_rejected';
+      res.routingReceipt.cache_preserved = err.fallbackReason === 'prefix_drift_blocked' ? true : res.routingReceipt.cache_preserved;
+      setReceiptHeaders(res, res.routingReceipt);
+      return sendJson(res, err.statusCode || 400, { error: { message: String(err.message || err), type: err.statusCode === 503 ? 'upstream_unavailable' : 'invalid_request_error' }, velomesh: res.routingReceipt });
     }
   });
 
@@ -813,7 +798,11 @@ async function mainCli() {
     : Number(process.env.VELOMESH_PORT || 4190);
 
   if (args.includes('--hud')) {
-    process.stdout.write(renderHud());
+    process.stdout.write(renderLedgerHud() + '\n');
+    if (args.includes('--watch')) {
+      const timer = setInterval(() => process.stdout.write((process.stdout.isTTY ? '\r\x1b[2K' : '') + renderLedgerHud() + (process.stdout.isTTY ? '' : '\n')), 1000);
+      process.once('SIGINT', () => { clearInterval(timer); process.stdout.write('\n'); });
+    }
     return;
   }
 

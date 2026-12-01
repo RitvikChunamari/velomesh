@@ -8,6 +8,8 @@ import { discover } from './catalog.mjs';
 import { routeTask } from './router.mjs';
 import { selectModelForTurn, discoverUpstreams, getRoutingTelemetry, VELOMESH_MODELS } from './model-router.mjs';
 import { optimizePrompt } from './prompt-optimizer.mjs';
+import { routingLedgerStats, recordVerificationOutcome } from './routing-ledger.mjs';
+import { verifyDiffAdversarial } from './adversarial-verify.mjs';
 import { runWorker,workerAdapters } from './workers.mjs';
 import {createPassport,importPassport,getPassport,listPassports,validatePassport,exportPassportFile} from './passport.mjs';
 import {verify,checkNames} from './verification.mjs';
@@ -17,6 +19,8 @@ import { createPlan,updateStage,getPlan,listPlans,remember,recall,doctor } from 
 const str=(description)=>({type:'string',description});
 const tool=(name,description,properties={},required=[])=>({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false}});
 export const tools=[
+  tool('routing_ledger_stats','Read repository-scoped measured post-cache costs, cache hits, verified model rankings and cold-start status.',{workspacePath:str('Absolute repository path')},['workspacePath']),
+  tool('verify_diff_adversarial','Run actual tests and cross-family adversarial review of the working diff in an isolated temporary git worktree. Executes repository code; worktree is isolation, not an OS sandbox.',{workspacePath:str('Absolute repository path'),authorModel:str('Model that authored the diff'),testCommands:{type:'array',items:{type:'array',items:{type:'string'},minItems:1}},timeoutMs:{type:'integer',minimum:1000,maximum:600000}},['workspacePath','authorModel']),
   tool('synthesize_fullstack_architecture','Synthesize a complete one-prompt full-stack capability bundle (Frontend, Motion, Backend, Database, QA, Internet MCPs) and run the Vision Elaboration check.',{prompt:str('The user prompt to evaluate and route across full-stack layers')},['prompt']),
   tool('discover_and_install_capability','Search GitHub and local index for missing skills, MCPs or capabilities, download/validate, and hot-link them across all harnesses on the fly.',{query:str('Skill name, keywords, or owner/repo to provision')},['query']),
   tool('search_online_capabilities','Search GitHub and ecosystem catalog for candidate skills, MCP servers, and agent tools without installing.',{query:str('Keywords or domain description'),kind:{type:'string',enum:['all','skill','mcp','agent']}},['query']),
@@ -36,10 +40,10 @@ export const tools=[
   tool('passport_export_file','Export a validated Context Passport to a fixed user-private local JSON file that other tools can read. No arbitrary destination paths.',{workspacePath:str('Source workspace'),id:str('Passport ID')},['workspacePath','id']),
   tool('passport_list','List passports created or imported in the project.',{workspacePath:str('Absolute project directory')},['workspacePath']),
   tool('passport_validate','Check schema and SHA-256 integrity of an untrusted passport. Checksum does not prove authorship.',{passport:{type:'object'}},['passport']),
-  tool('verify_project','Run a fixed, verifiable local check. Git diff checks are safe by default; project test code requires AGENT_FUSION_ENABLE_CHECKS=1.',{workspacePath:str('Absolute project directory'),check:{type:'string',enum:checkNames},agentId:str('Agent ID attributed to this work'),domain:str('Task domain'),timeoutMs:{type:'integer',minimum:1000,maximum:120000}},['workspacePath']),
+  tool('verify_project','Run a fixed, verifiable local check. Git diff checks are safe by default; project test code requires AGENT_FUSION_ENABLE_CHECKS=1.',{workspacePath:str('Absolute project directory'),check:{type:'string',enum:checkNames},agentId:str('Agent ID attributed to this work'),domain:str('Task domain'),model:str('Author model to attach a real verification outcome to its latest routing sample'),phase:str('Routing phase, default implementation'),timeoutMs:{type:'integer',minimum:1000,maximum:120000}},['workspacePath']),
   tool('feedback_record','Use a real local test receipt to update cautious per-project agent reputation. Rejects duplicate receipts and cosmetic-only checks.',{workspacePath:str('Absolute project directory'),receiptId:str('Receipt from verify_project')},['workspacePath','receiptId']),
   tool('feedback_stats','Show evidence counts and shrunk performance estimates for agent/domain combinations.',{workspacePath:str('Absolute project directory')},['workspacePath']),
-  tool('select_model_route','Dynamically select the optimal upstream model (and mid-execution switch decision) for the current prompt or task phase across API keys, local routers, CLI subscriptions, and Antigravity subagent tiers.',{prompt:str('Task or turn prompt to route'),requestedModel:str('Virtual model ID, e.g. velomesh/auto, velomesh/architect, velomesh/frontend, velomesh/fast, velomesh/review'),previousModel:str('Optional model used on previous turn to evaluate mid-task switching'),previousFamily:str('Optional model family used on previous turn')},['prompt']),
+  tool('select_model_route','Dynamically select the optimal upstream model (and mid-execution switch decision) for the current prompt or task phase across API keys, local routers, CLI subscriptions, and Antigravity subagent tiers.',{prompt:str('Task or turn prompt to route'),requestedModel:str('Virtual model ID, e.g. velomesh/auto, velomesh/architect, velomesh/frontend, velomesh/fast, velomesh/review'),previousModel:str('Optional model used on previous turn to evaluate mid-task switching'),previousFamily:str('Optional model family used on previous turn'),workspacePath:str('Repository path for empirical model selection')},['prompt']),
   tool('gateway_status','Inspect VeloMesh multi-model gateway status, registered virtual models (velomesh/auto), discovered API/CLI upstreams, and recent model-switch telemetry.',{workspacePath:str('Optional absolute project directory')}),
   tool('optimize_prompt','Automatically upgrade a raw prompt with matched platform skills, engineering constraints, clarifying vision questions, and dynamic model selection.',{prompt:str('Raw user prompt to optimize'),workspacePath:str('Optional absolute project directory'),currentHost:str('Optional host name, e.g. antigravity, codex, claude, cursor, opencode'),requestedModel:str('Optional virtual or native model name (default velomesh/auto)')},['prompt']),
   tool('doctor','Inspect plugin integration assumptions and supported capabilities.',{workspacePath:str('Optional absolute project directory')})
@@ -89,6 +93,8 @@ async function call(name,args){
       });
     });
   }
+  if(name==='routing_ledger_stats')return routingLedgerStats(w);
+  if(name==='verify_diff_adversarial')return verifyDiffAdversarial({repoPath:w,authorModel:args.authorModel,testCommands:args.testCommands,timeoutMs:args.timeoutMs});
   if(name==='catalog')return cat();
   if(name==='fusion_start'){
     const routed=routeTask(args.task,cat(),args);
@@ -109,10 +115,14 @@ async function call(name,args){
   if(name==='passport_list')return listPassports(w);
   if(name==='passport_export_file')return exportPassportFile(args);
   if(name==='passport_validate')return validatePassport(args.passport);
-  if(name==='verify_project')return await verify(args);
+  if(name==='verify_project'){
+    const result=await verify(args);
+    if(result.qualifying && args.model) recordVerificationOutcome(w,{model:args.model,phase:args.phase||args.domain||'implementation',verificationPassed:result.passed,latencyMs:result.durationMs,receiptId:result.id});
+    return result;
+  }
   if(name==='feedback_record')return recordVerifiedOutcome(args);
   if(name==='feedback_stats')return leaderboard(w);
-  if(name==='select_model_route')return selectModelForTurn({prompt:args.prompt,requestedModel:args.requestedModel||'velomesh/auto',previousModel:args.previousModel||null,previousFamily:args.previousFamily||null});
+  if(name==='select_model_route')return selectModelForTurn({prompt:args.prompt,requestedModel:args.requestedModel||'velomesh/auto',previousModel:args.previousModel||null,previousFamily:args.previousFamily||null,repoPath:w});
   if(name==='optimize_prompt')return optimizePrompt(args.prompt,{catalog:discover(w),workspacePath:w||'',currentHost:args.currentHost||'antigravity',requestedModel:args.requestedModel||'velomesh/auto',checkClis:true});
   if(name==='gateway_status')return {models:VELOMESH_MODELS,upstreams:discoverUpstreams({checkClis:true}),telemetry:getRoutingTelemetry().slice(-15),defaultEndpoint:'http://127.0.0.1:4190/v1'};
   if(name==='doctor')return doctor(w,cat());
@@ -123,7 +133,7 @@ async function handle(msg){
   if(!Object.hasOwn(msg,'id'))return;
   const id=msg.id;
   try{
-    if(msg.method==='initialize')return response(id,{protocolVersion:msg.params?.protocolVersion||'2025-06-18',capabilities:{tools:{listChanged:false}},serverInfo:{name:'velomesh',version:'4.2.0'}});
+    if(msg.method==='initialize')return response(id,{protocolVersion:msg.params?.protocolVersion||'2025-06-18',capabilities:{tools:{listChanged:false}},serverInfo:{name:'velomesh',version:'5.0.0'}});
     if(msg.method==='ping')return response(id,{});
     if(msg.method==='tools/list')return response(id,{tools});
     if(msg.method==='tools/call'){

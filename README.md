@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./web/brand/velomesh-wordmark.svg" alt="VeloMesh — Super-Tool v4.4" width="380" height="99" />
+<img src="./web/brand/velomesh-wordmark.svg" alt="VeloMesh — Super-Tool v5.0" width="380" height="99" />
 
 <br />
 
@@ -24,6 +24,32 @@
 </div>
 
 ---
+
+## v5.0 — Zero-Cache-Bust, Empirical Cross-Harness Engine
+
+Node.js 18+ and Python 3.9+ standard libraries only; no new runtime packages.
+
+- **Prefix-locked sessions:** send `X-VeloMesh-Session-Id` (or reuse the returned ID). SHA-256 covers static system/developer instructions and tool schemas. Dynamic `dynamic_context`, `hook_context`, and `optimizer_context` go only to the latest user-message tail. A provider-observed warm session retains its orchestrator when switching is uneconomic or would alter the prefix; caller prefix drift returns HTTP 409. This uses retention, not a hidden sub-agent dispatch.
+- **Strict routing:** architecture/security cannot silently fall back to small or unknown-capability models. Real upstream failure returns HTTP 503, never fabricated model output. Simulation requires the operator's `--simulate` flag. Responses, including errors, carry `X-VeloMesh-{Intended-Tier,Selected-Model,Fallback-Reason,Escalation-Event,Cache-Preserved,Estimated-Usd-Saved}` and append metadata-only JSONL receipts.
+- **Adaptive harness:** small/local models retain core file/edit/search/test tools. Explicit optional catalog blocks (`available_skills`, `skills_catalog`, `mcp_catalog`, `optional_context`) are removed before establishing a session prefix. Essential instructions are never truncated: an oversized core harness is rejected. The 4,000-token upper bound uses conservative UTF-8 byte accounting, excludes conversation history, and includes dynamic instruction tails. Frontier models retain full context.
+- **Empirical routing:** `.velomesh/routing-ledger.jsonl` records real usage and verification. Five verified, priced observations per model/repository/phase are required before choosing the cheapest passing model. Unknown costs/cache results remain `null`; simulation is excluded. MCP `verify_project` accepts `model` and `phase` to join actual qualifying test receipts to unverified executions; zero-test/skipped-only runs and unrecognized test summaries do not qualify. `routing_ledger_stats` reads measured totals. Existing test-execution consent (`AGENT_FUSION_ENABLE_CHECKS=1`) still applies.
+- **Rule lock:** `.velomesh/rules.spec.md` and `rules.lock.json` synchronize managed blocks across Claude, Cursor, Codex, Copilot, and `.agent/rules/velomesh.md`. Editing one managed block can update the canonical spec. Conflicting edits fail with exact section diffs; user text outside markers is preserved.
+- **Adversarial verification:** `verify-diff` / MCP `verify_diff_adversarial` snapshot staged, unstaged and nonignored untracked content into a disposable detached worktree, run explicit argv test commands, and request a real cross-family review. Missing tests/reviewer, malformed verdicts, failures and timeouts return `BLOCK`; cleanup runs in `finally`. Worktrees are **not an OS sandbox**; run only trusted repository tests.
+
+```sh
+python3 scripts/velomesh.py sync-rules --apply
+python3 scripts/velomesh.py sync-rules --check
+node scripts/gateway.mjs --hud              # one-line snapshot
+node scripts/gateway.mjs --hud --watch      # refresh every second; Ctrl-C exits
+python3 scripts/velomesh.py verify-diff --author-model gpt-5.4 \
+  --test-command '["node","--test","tests/gateway.test.mjs"]'
+```
+
+`--repo PATH` scopes both Python commands; otherwise they use the current directory. Bootstrap uses existing managed rules or the bundled Python `rule_body()`; `--check` never writes. Review requires an authenticated, discoverable model from a different family. Large review prompts (over 23,000 characters), symlinks, credential-like paths, and snapshots over 64 MiB/10,000 files fail closed instead of silently omitting evidence.
+
+**Pricing is explicit:** configure gateway `prices` or `VELOMESH_MODEL_PRICES` as a JSON object keyed by actual upstream model, with nonnegative `input`, `cachedInput`, and `output` rates in USD per million tokens. Anthropic cache writes additionally require `cacheWrite` for complete cost accounting. No live prices are bundled. HUD cache-dollar savings use observed cached tokens and configured rates, not routing projections; unavailable measurements display `n/a`. CLI bridges without provider usage stay unknown and do not qualify as priced empirical evidence. Sessions are in-memory (one-hour idle TTL); restarting the gateway cold-starts locks.
+
+Native hook adapters receive `injectionTarget: latest_user_tail`; payloads containing `messages` are rewritten directly. Hosts that only consume `additionalContext` must honor the tail-placement contract rather than copying it into system instructions. Provider cache hits are measured separately from prefix invariance; an unchanged hash is not a cache-hit claim.
 
 ## ⚡ What Is VeloMesh?
 

@@ -30,7 +30,12 @@ export async function verify({workspacePath,check='git-diff-check',agentId='',do
     p.on('error',e=>{clearTimeout(t);reject(e)});
     p.on('close',(code)=>{clearTimeout(t);resolve({exitCode:code,passed:code===0&&!timedOut&&!truncated,stdout:stdout.slice(-6000),stderr:stderr.slice(-6000),timedOut,truncated})});
   });
-  const info={id:'rcpt_'+crypto.randomBytes(12).toString('hex'),workspace:projectKey(workspacePath),check,qualifying:spec.qualifying,
+  const summary = output.stdout + '\n' + output.stderr;
+  const count = name => Number([...summary.matchAll(new RegExp('^(?:#|ℹ)\\s+' + name + '\\s+(\\d+)\\s*$', 'gm'))].at(-1)?.[1] || 0);
+  const testsExecuted = count('pass') + count('fail');
+  // Exit zero alone is not evidence: empty/skipped suites cannot train routing.
+  const qualifying = Boolean(spec.qualifying && testsExecuted > 0);
+  const info={id:'rcpt_'+crypto.randomBytes(12).toString('hex'),workspace:projectKey(workspacePath),check,qualifying,testsExecuted,
     agentId:String(agentId).slice(0,100),domain:String(domain).slice(0,40),at:new Date().toISOString(),durationMs:Date.now()-started,...output};
   const dest=path.join(dataDir(),'receipts');fs.mkdirSync(dest,{recursive:true,mode:0o700});fs.writeFileSync(path.join(dest,info.id+'.json'),JSON.stringify(info,null,2)+'\n',{mode:0o600,flag:'wx'});
   return {...info,warning:'A passing command is evidence for that check only, not proof the whole task is correct.'};

@@ -1,6 +1,6 @@
 {
   "name": "velomesh",
-  "version": "4.4.0",
+  "version": "5.0.0",
   "description": "Universal Multi-Model Orchestrator (velomesh/auto), Prompt Optimizer, Platform Skill Mesh, and Super-Hooks Engine.",
   "author": {
     "name": "Ritvik Chunamari"

@@ -1,7 +1,7 @@
 {
   "name": "velomesh",
   "displayName": "VeloMesh",
-  "version": "4.4.0",
+  "version": "5.0.0",
   "description": "Universal Multi-Model Orchestrator (velomesh/auto), Automatic Prompt Optimizer, Unified Platform + Internet Skill Mesh, and Super-Hooks Engine (RTK + Security + UI Craft).",
   "logo": "assets/logo.svg",
   "icon": "assets/velomesh-icon-256.png",

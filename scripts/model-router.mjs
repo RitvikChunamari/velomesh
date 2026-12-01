@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { dataDir } from './state.mjs';
+import { isSmallModel } from './cache-economics.mjs';
+import { chooseEmpiricalModel } from './routing-ledger.mjs';
 
 export const VELOMESH_MODELS = [
   {
@@ -38,6 +40,12 @@ export const VELOMESH_MODELS = [
 ];
 
 export const PHASE_CATALOG = {
+  security: {
+    primaryCandidates: ['gpt-5.3-codex', 'claude-opus-4-6', 'grok-4', 'gemini-3.1-pro'],
+    antigravityTier: 'pro',
+    cliPreferred: ['codex', 'claude', 'gemini', 'opencode'],
+    rationale: 'Fail-closed frontier security analysis and independent verification'
+  },
   architecture: {
     primaryCandidates: ['claude-opus-4-6', 'gpt-5.4', 'grok-4', 'gemini-3.1-pro'],
     antigravityTier: 'pro',
@@ -150,7 +158,7 @@ function extractTurnText({ messages = [], prompt = '' }) {
 export function normalizeVirtualModel(requestedModel) {
   const raw = String(requestedModel || '').trim();
   if (!raw) return 'velomesh/auto';
-  const bare = ['auto', 'architect', 'frontend', 'fast', 'review'];
+  const bare = ['auto', 'architect', 'frontend', 'fast', 'review', 'security'];
   if (bare.includes(raw)) return `velomesh/${raw}`;
   return raw;
 }
@@ -166,7 +174,8 @@ export function classifyTurnIntent({ messages = [], prompt = '', requestedModel 
     'velomesh/architect': 'architecture',
     'velomesh/frontend': 'frontend',
     'velomesh/fast': 'fast',
-    'velomesh/review': 'review'
+    'velomesh/review': 'review',
+    'velomesh/security': 'security'
   };
 
   if (pinnedMap[req]) {
@@ -621,7 +630,7 @@ function buildPhasePlatformCandidates(phase, upstreams) {
     phaseSpecific = [...codexByPhase('implementation'), ...codexByPhase('frontend')];
   } else if (phase === 'fast') {
     phaseSpecific = [...codexByPhase('fast'), ...codexByPhase('frontend')];
-  } else if (phase === 'review') {
+  } else if (phase === 'review' || phase === 'security') {
     phaseSpecific = [...codexByPhase('review'), ...codexByPhase('architecture'), ...codexByPhase('frontend')];
   }
 
@@ -633,12 +642,9 @@ function buildPhasePlatformCandidates(phase, upstreams) {
   return merged;
 }
 
-function sanitizePromptSnippet(text) {
-  return String(text || '')
-    .replace(/(sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{8,}|xai-[A-Za-z0-9_-]{8,})/g, '[REDACTED]')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 120);
+function telemetryMetadata(entry) {
+  const keys = ['timestamp', 'virtualModel', 'phase', 'selectedModel', 'selectedFamily', 'transport', 'switched', 'switchReason'];
+  return Object.fromEntries(keys.filter((key) => Object.hasOwn(entry || {}, key)).map((key) => [key, entry[key]]));
 }
 
 function telemetryFilePath() {
@@ -653,12 +659,12 @@ function recordTelemetryEvent(entry) {
     if (fs.existsSync(filePath)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (Array.isArray(parsed)) items = parsed;
+        if (Array.isArray(parsed)) items = parsed.map(telemetryMetadata);
       } catch {
         items = [];
       }
     }
-    items.push(entry);
+    items.push(telemetryMetadata(entry));
     items = items.slice(-50);
     const tmp = `${filePath}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(items, null, 2) + '\n', { mode: 0o600 });
@@ -673,10 +679,19 @@ export function getRoutingTelemetry() {
     const filePath = telemetryFilePath();
     if (!fs.existsSync(filePath)) return [];
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    return Array.isArray(parsed) ? parsed.slice(-50) : [];
+    return Array.isArray(parsed) ? parsed.slice(-50).map(telemetryMetadata) : [];
   } catch {
     return [];
   }
+}
+
+/** Unknown capabilities are not frontier-qualified; local mappings are checked too. */
+export function isModelAllowedForTier(model, phase, failClosedTiers = ['architecture', 'security']) {
+  if (!Array.isArray(failClosedTiers)) throw new TypeError('failClosedTiers must be an array');
+  if (!failClosedTiers.includes(phase)) return true;
+  if (typeof model !== 'string' || isSmallModel(model)) return false;
+  const name = model.toLowerCase();
+  return /(?:^|\/)(?:claude-(?:opus|sonnet)-\d[\w.-]*|gpt-(?:[5-9]|[1-9]\d)(?:\.\d+)?(?:-(?:codex|sol|astra|terra|pro|high|thinking))*|codex-auto-review|grok-[4-9][\w.-]*|gemini-\d[\w.-]*-pro(?:-[\w.-]+)?)$/.test(name);
 }
 
 export function selectModelForTurn({
@@ -691,11 +706,16 @@ export function selectModelForTurn({
   preferCli = env.VELOMESH_PREFER_CLI === '1',
   checkClis = true,
   checkNetwork = checkClis,
-  record = true
+  record = true,
+  repoPath = null,
+  failClosedTiers = ['architecture', 'security']
 } = {}) {
   const virtualModel = normalizeVirtualModel(requestedModel);
   const classification = classifyTurnIntent({ messages, prompt, requestedModel: virtualModel, turnIndex });
   const phase = classification.phase;
+  // Preserve review classification, independently enforcing security policy.
+  const securityIntent = /\b(security|vulnerabilit(?:y|ies)|cve|owasp|pentest|exploit|authentication|authorization|secret exfiltration)\b/i.test(extractTurnText({ messages, prompt }));
+  const policyPhase = securityIntent || phase === 'security' ? 'security' : phase;
   const spec = PHASE_CATALOG[phase] || PHASE_CATALOG.implementation;
   const upstreams = discoverUpstreams({ env, homeDir, checkClis, checkNetwork });
 
@@ -705,7 +725,7 @@ export function selectModelForTurn({
   } else {
     orderedCandidates = buildPhasePlatformCandidates(phase, upstreams);
     const prevFam = previousFamily || inferModelFamily(previousModel);
-    if (phase === 'review' && prevFam) {
+    if ((phase === 'review' || phase === 'security') && prevFam) {
       const crossFamily = orderedCandidates.filter((m) => inferModelFamily(m) !== prevFam);
       const distinctSameFamily = orderedCandidates.filter((m) => inferModelFamily(m) === prevFam && m !== previousModel);
       const exactPrev = previousModel && orderedCandidates.includes(previousModel) ? [previousModel] : [];
@@ -713,7 +733,13 @@ export function selectModelForTurn({
     }
   }
 
-  const resolvedChain = orderedCandidates.map((candidate) => candidateTransport(candidate, upstreams, preferCli));
+  const allowed = (model) => isModelAllowedForTier(model, policyPhase, failClosedTiers);
+  if (!isVirtualModel(virtualModel) && !allowed(virtualModel)) throw new Error('Requested model blocked by fail-closed tier policy');
+  orderedCandidates = orderedCandidates.filter(allowed);
+  if (!orderedCandidates.length && isVirtualModel(virtualModel)) orderedCandidates = buildPhasePlatformCandidates(policyPhase, upstreams).filter(allowed);
+  const resolvedChain = orderedCandidates.map((candidate) => candidateTransport(candidate, upstreams, preferCli))
+    .filter((item) => allowed(item.selectedModel) && allowed(item.upstreamModel));
+  if (!resolvedChain.length) throw new Error('No upstream model satisfies fail-closed tier policy');
   const transportRank = (item) => {
     if (preferCli) {
       return item.transport === 'cli' ? 0 : item.transport === 'api' ? 1 : item.transport === 'local-router' ? 2 : 3;
@@ -730,6 +756,30 @@ export function selectModelForTurn({
   } else {
     // Explicit native model keeps requested model at index 0 unless completely unreachable on non-simulator runs
     primary = resolvedChain[0];
+  }
+
+  let empirical = false;
+  if (repoPath && isVirtualModel(virtualModel)) {
+    const observedCandidates = [...resolvedChain];
+    for (const model of upstreams.platformModels?.all || []) {
+      if (!allowed(model.id) || observedCandidates.some((item) => item.selectedModel === model.id)) continue;
+      const transport = candidateTransport(model.id, upstreams, preferCli);
+      if (allowed(transport.upstreamModel)) observedCandidates.push(transport);
+    }
+    let eligible = observedCandidates.filter((item) => item.transport !== 'simulator');
+    const prevFam = previousFamily || inferModelFamily(previousModel);
+    if ((phase === 'review' || phase === 'security') && prevFam && eligible.some((item) => item.selectedFamily !== prevFam)) eligible = eligible.filter((item) => item.selectedFamily !== prevFam);
+    try {
+      const chosen = chooseEmpiricalModel(repoPath, phase, eligible.map((item) => item.upstreamModel));
+      const learned = eligible.find((item) => item.upstreamModel === chosen);
+      if (learned) {
+        primary = learned;
+        empirical = true;
+        if (!resolvedChain.some((item) => item.selectedModel === learned.selectedModel)) resolvedChain.push(learned);
+      }
+    } catch {
+      // Missing/unreadable/unsafe evidence cannot authorize a routing change.
+    }
   }
 
   // Prefer phase cliPreferred order if multiple CLI-only options exist without API keys
@@ -753,7 +803,7 @@ export function selectModelForTurn({
   const switched = Boolean(previousModel && previousModel !== primary.selectedModel);
   let switchReason = classification.reason;
   if (switched) {
-    switchReason = phase === 'review' && prevFam && prevFam !== primary.selectedFamily
+    switchReason = (phase === 'review' || phase === 'security') && prevFam && prevFam !== primary.selectedFamily
       ? `Cross-family handoff (${previousModel} -> ${primary.selectedModel}) to prevent self-grading bias`
       : `Mid-execution phase transition (${previousModel} -> ${primary.selectedModel}) for ${phase}`;
   }
@@ -762,6 +812,8 @@ export function selectModelForTurn({
   const decision = {
     virtualModel,
     phase,
+    policyPhase,
+    empirical,
     selectedModel: primary.selectedModel,
     upstreamModel: primary.upstreamModel || primary.selectedModel,
     selectedFamily: primary.selectedFamily,
@@ -778,7 +830,6 @@ export function selectModelForTurn({
   };
 
   if (record) {
-    const rawSnippet = extractTurnText({ messages, prompt });
     recordTelemetryEvent({
       timestamp,
       virtualModel,
@@ -787,8 +838,7 @@ export function selectModelForTurn({
       selectedFamily: primary.selectedFamily,
       transport: primary.transport,
       switched,
-      switchReason,
-      promptSnippet: sanitizePromptSnippet(rawSnippet)
+      switchReason
     });
   }
 

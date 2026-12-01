@@ -12,6 +12,27 @@ function readWeb(name) {
   return fs.readFileSync(path.join(WEB_DIR, name), 'utf8');
 }
 
+test('v5 engine explains safeguards, evidence and limitations', () => {
+  const html = readWeb('index.html');
+  const section = html.match(/<section id="v5-engine"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, 'v5 section exists');
+  for (const text of [
+    'Prefix-locked sessions', 'HTTP 409', 'not proof of a provider cache hit',
+    'Strict routing &amp; adaptive harness', 'HTTP 503', '--simulate', '4,000-token',
+    'Empirical routing', 'Five verified, priced observations', 'skipped-only',
+    'AGENT_FUSION_ENABLE_CHECKS=1', 'Rule lock', 'sync-rules --check',
+    'Adversarial verification', 'cross-family review', 'not an OS sandbox',
+    'no live prices are bundled', 'additionalContext'
+  ]) assert.ok(section.includes(text), `v5 section must explain ${text}`);
+  assert.equal((section.match(/<article>/g) || []).length, 5);
+  assert.ok(html.includes('href="#v5-engine"'));
+  assert.ok(html.includes('illustrative, not live host telemetry'));
+  assert.ok(html.includes('does not generate or verify a project'));
+  for (const file of ['index.html', 'brand/og-card.svg', 'brand/velomesh-wordmark.svg', 'demos/pulseledger/index.html', 'demos/kinetix/index.html']) {
+    assert.ok(!readWeb(file).includes('v4.4'), `${file} must not show stale version`);
+  }
+});
+
 test('website removes all Berger Fohr navbar primitives, floating dock, and geometric symbol grid', () => {
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
