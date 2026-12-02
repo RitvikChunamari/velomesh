@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="Unified platform skills, prompt optimizer, RTK hooks &amp; live multi-model switching (velomesh/auto)." />
   <meta name="twitter:image" content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5" />
 
-  <link rel="stylesheet" href="./styles.css?v=sf-refinement" />
+  <link rel="stylesheet" href="./styles.css?v=routing-trace-v1" />
 </head>
 <body id="top">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -67,42 +67,40 @@
 
     <main id="main-content">
       <section class="product-hero" data-chapter="vision" aria-labelledby="hero-heading">
-        <div class="hero-content">
-          <h1 id="hero-heading">Route coding tasks to<br class="hero-break" /> different models.</h1>
-          <p class="hero-description">VeloMesh picks a model for each phase of your work, from planning to review, inside the coding agent you already use.</p>
-          <div class="hero-actions"><a href="#install-section" class="button-primary">Install VeloMesh</a><a href="#model-orchestrator" class="text-link">See how routing works <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-          <p class="hero-compatibility">For Claude Code, Cursor, Codex, Copilot, Antigravity and OpenCode.</p>
+        <div class="hero-layout">
+          <div class="hero-content">
+            <h1 id="hero-heading">One task.<br /> The right model for each step.</h1>
+            <p class="hero-description">VeloMesh hands off planning, coding and review to different models without making you leave your coding agent.</p>
+            <div class="hero-actions"><a href="#install-section" class="button-primary">Install VeloMesh</a></div>
+          </div>
+          <div id="model-orchestrator" class="product-window" aria-labelledby="orchestration-heading" role="region">
+            <div class="trace-head"><h2 id="orchestration-heading">Routing trace</h2><span>Simulation</span></div>
+            <div class="trace-task"><span>Example task</span><p>Add CSV export to the dashboard.</p></div>
+            <div class="routing-scene" id="routing-scene" data-phase="architecture">
+              <div class="route-junction" id="orch-action-frame" data-phase="architecture"><svg id="orch-action-logo" width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg><code>velomesh/auto</code></div>
+              <svg class="route-connections" viewBox="0 0 120 200" preserveAspectRatio="none" fill="none" aria-hidden="true"><path data-route="architecture" d="M0 100H26C53 100 42 25 76 25H120"/><path data-route="frontend" d="M0 100H26C54 100 55 75 76 75H120"/><path data-route="fast" d="M0 100H26C54 100 55 125 76 125H120"/><path data-route="review" d="M0 100H26C53 100 42 175 76 175H120"/><path class="route-pulse" data-route-pulse="architecture" pathLength="100" d="M0 100H26C53 100 42 25 76 25H120"/><path class="route-pulse" data-route-pulse="frontend" pathLength="100" d="M0 100H26C54 100 55 75 76 75H120"/><path class="route-pulse" data-route-pulse="fast" pathLength="100" d="M0 100H26C54 100 55 125 76 125H120"/><path class="route-pulse" data-route-pulse="review" pathLength="100" d="M0 100H26C53 100 42 175 76 175H120"/></svg>
+              <div class="orch-turn-list" role="tablist" aria-label="Explore routing phases" aria-orientation="vertical">
+              <button type="button" id="turn-architecture" class="orch-turn-btn active" role="tab" aria-selected="true" aria-controls="routing-detail" data-orch-turn="0"><span class="route-node" aria-hidden="true"></span><strong>Plan</strong><span class="route-job">Scope the export</span></button>
+              <button type="button" id="turn-frontend" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="1"><span class="route-node" aria-hidden="true"></span><strong>Build</strong><span class="route-job">Add the dashboard action</span></button>
+              <button type="button" id="turn-fast" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="2"><span class="route-node" aria-hidden="true"></span><strong>Polish</strong><span class="route-job">Wire up the filename</span></button>
+              <button type="button" id="turn-review" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="3"><span class="route-node" aria-hidden="true"></span><strong>Review</strong><span class="route-job">Check edge cases</span></button>
+              </div>
+            </div>
+            <div class="routing-detail" id="routing-detail" role="tabpanel" aria-labelledby="turn-architecture" tabindex="0">
+              <div class="trace-readout" aria-live="polite" aria-atomic="true">
+                <div class="trace-model"><span id="orch-active-phase">Plan</span><strong id="orch-active-model">gpt-6.2-sol</strong></div>
+                <p id="orch-active-reason">A reasoning model decides which columns to export and where the export logic should live.</p>
+              </div>
+            </div>
+            <div class="trace-footer"><p>Example models, not a live run.</p><button type="button" id="orch-cycle-btn" class="button-secondary">Next phase <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <noscript><p class="trace-noscript">With JavaScript off, this trace shows the planning step. The install command and routing safeguards are still available below.</p></noscript>
+          </div>
         </div>
       </section>
 
-      <section id="model-orchestrator" class="orchestration-chapter" data-chapter="orchestration" aria-labelledby="orchestration-heading">
-        <div class="orchestration-caption">
-          <h2 id="orchestration-heading">How routing works</h2>
-          <div><p>Pick a phase to see which model <code>velomesh/auto</code> would use in this example.</p></div>
-        </div>
-        <div class="product-window" id="product-window">
-          <div class="routing-scene" id="routing-scene" data-phase="architecture">
-            <div class="vision-origin"><span>Your product vision</span><p>“Build a treasury platform for startup finance teams.”</p><svg class="vision-conduit" viewBox="0 0 64 16" fill="none" aria-hidden="true"><line class="vision-conduit-base" x1="0" y1="8" x2="64" y2="8" /></svg></div>
-            <div class="route-junction" id="orch-action-frame" data-phase="architecture">
-              <div class="route-core-orbit">
-                <svg class="core-orbit-ring" viewBox="0 0 180 180" fill="none" aria-hidden="true"><circle class="core-orbit-track" cx="90" cy="90" r="82" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 8" /><path class="core-orbit-indicator" d="M90 8 A82 82 0 0 1 168 64" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" /></svg>
-                <svg id="orch-action-logo" width="120" height="120" viewBox="0 0 120 120" fill="none" role="img" aria-label="VeloMesh routes one vision across specialist phases"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg>
-              </div>
-              <strong>velomesh/auto</strong><span>One coordinated workflow</span>
-            </div>
-            <svg class="route-connections" viewBox="0 0 400 400" preserveAspectRatio="none" fill="none" aria-hidden="true"><path data-route="architecture" d="M0 200H110Q150 200 150 160V65Q150 40 180 40H400"/><path data-route="frontend" d="M0 200H110Q210 200 210 155V147Q210 147 250 147H400"/><path data-route="fast" d="M0 200H110Q210 200 210 245V253Q210 253 250 253H400"/><path data-route="review" d="M0 200H110Q150 200 150 240V335Q150 360 180 360H400"/><path class="route-pulse" data-route-pulse="architecture" d="M0 200H110Q150 200 150 160V65Q150 40 180 40H400"/><path class="route-pulse" data-route-pulse="frontend" d="M0 200H110Q210 200 210 155V147Q210 147 250 147H400"/><path class="route-pulse" data-route-pulse="fast" d="M0 200H110Q210 200 210 245V253Q210 253 250 253H400"/><path class="route-pulse" data-route-pulse="review" d="M0 200H110Q150 200 150 240V335Q150 360 180 360H400"/></svg>
-            <div class="orch-turn-list" role="tablist" aria-label="Explore routing phases" aria-orientation="vertical">
-              <button type="button" id="turn-architecture" class="orch-turn-btn active" role="tab" aria-selected="true" aria-controls="routing-detail" data-orch-turn="0"><span class="route-node" aria-hidden="true"></span><span><strong>Architecture</strong><span>Reason through the foundations.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" id="turn-frontend" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="1"><span class="route-node" aria-hidden="true"></span><span><strong>Interface</strong><span>Give the vision its shape.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" id="turn-fast" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="2"><span class="route-node" aria-hidden="true"></span><span><strong>Fast tasks</strong><span>Keep the small things moving.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" id="turn-review" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="3"><span class="route-node" aria-hidden="true"></span><span><strong>Independent review</strong><span>Check the work across model families.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
-          <div class="routing-detail" id="routing-detail" role="tabpanel" aria-labelledby="turn-architecture" tabindex="0">
-            <div><span>Example phase</span><strong id="orch-active-phase">architecture</strong></div>
-            <div><span>Illustrative model</span><strong id="orch-active-model">gpt-6.2-sol</strong></div>
-            <button type="button" id="orch-cycle-btn" class="button-secondary">Next phase <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
+      <section class="orchestration-chapter" data-chapter="orchestration" aria-labelledby="compatibility-heading">
+        <div class="route-context">
+          <div><h2 id="compatibility-heading">Keep your coding agent.</h2><p class="hero-compatibility">For Claude Code, Cursor, Codex, Copilot, Antigravity and OpenCode.</p></div>
           <details class="routing-settings"><summary>See how it connects to your harness <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
             <div class="orch-harness-tabs" role="tablist" aria-label="Select coding harness">
               <button type="button" id="harness-opencode" class="mini-tab-btn orch-harness-btn active" role="tab" aria-selected="true" aria-controls="harness-detail" data-orch-harness="opencode">OpenCode</button>
@@ -114,8 +112,8 @@
             <div id="harness-detail" role="tabpanel" aria-labelledby="harness-opencode" tabindex="0"><code id="orch-harness-cmd">Select “velomesh/auto” in the OpenCode model picker.</code><p id="orch-harness-note">Registers alongside your existing providers.</p></div>
             <dl class="routing-transport"><div><dt>Example transport</dt><dd id="orch-active-transport">Codex CLI -m gpt-6.2-sol</dd></div><div><dt>Example headers</dt><dd id="orch-active-headers">X-VeloMesh-Model: gpt-6.2-sol</dd></div></dl>
           </details>
+          <p class="caption-note">The trace is illustrative, not live host telemetry. Routes depend on your setup, and cache-aware session retention can prevent a switch.</p>
         </div>
-        <p class="caption-note">This trace is illustrative, not live host telemetry. Model IDs are examples, not an availability list. Cache-aware session retention can prevent a switch.</p>
       </section>
 
       <section id="v5-engine" class="engineering-chapter" data-chapter="engineering" aria-labelledby="v5-heading">
@@ -188,7 +186,7 @@
             </div>
             <details class="blueprint-source"><summary>Go inside the blueprint <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
               <label for="synth-prompt-input">Explore an example by describing your product</label><div class="prompt-strip"><textarea id="synth-prompt-input" rows="3">Build PulseLedger, a multi-tenant treasury platform for startup finance teams with a minimal white interface, FastAPI, PostgreSQL RLS and Stripe webhooks.</textarea><button type="button" id="run-synth-btn" class="button-primary">Find an example</button></div>
-              <div class="workbench-body"><div class="file-rail" role="tablist" aria-label="Example source layers" aria-orientation="vertical"><button type="button" id="file-frontend" class="file-btn active" data-layer="frontend" role="tab" aria-selected="true" aria-controls="code-panel"><strong>Interface</strong><span class="file-name">Example frontend file</span></button><button type="button" id="file-motion" class="file-btn" data-layer="motion" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Motion</strong><span class="file-name">Example motion file</span></button><button type="button" id="file-backend" class="file-btn" data-layer="backend" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Backend</strong><span class="file-name">Example backend file</span></button><button type="button" id="file-database" class="file-btn" data-layer="database" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Database</strong><span class="file-name">Example database file</span></button><button type="button" id="file-mcp" class="file-btn" data-layer="mcp" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Capabilities</strong><span class="file-name">Example mcp file</span></button><button type="button" id="file-qa" class="file-btn" data-layer="qa" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Verification plan</strong><span class="file-name">Example qa file</span></button></div><div class="code-panel" id="code-panel" role="tabpanel" aria-labelledby="file-frontend" tabindex="0"><div id="active-skills-strip" class="skills-row"></div><div class="code-panel-actions"><a href="#workbench-live-demo" id="wb-scroll-demo-btn" class="mini-tab-btn">View demo</a><a href="./demos/pulseledger/index.html?v=apple-v5" target="_blank" rel="noopener" id="wb-open-demo-link" class="mini-tab-btn">Open example <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" id="copy-file-btn" class="mini-tab-btn">Copy File</button></div><pre id="workbench-code-output" class="code-view">Select a layer to inspect an illustrative source snippet.</pre></div></div>
+              <div class="workbench-body"><div class="file-rail" role="tablist" aria-label="Example source layers" aria-orientation="vertical"><button type="button" id="file-frontend" class="file-btn active" data-layer="frontend" role="tab" aria-selected="true" aria-controls="code-panel"><strong>Interface</strong><span class="file-name">Example frontend file</span></button><button type="button" id="file-motion" class="file-btn" data-layer="motion" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Motion</strong><span class="file-name">Example motion file</span></button><button type="button" id="file-backend" class="file-btn" data-layer="backend" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Backend</strong><span class="file-name">Example backend file</span></button><button type="button" id="file-database" class="file-btn" data-layer="database" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Database</strong><span class="file-name">Example database file</span></button><button type="button" id="file-mcp" class="file-btn" data-layer="mcp" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Capabilities</strong><span class="file-name">Example mcp file</span></button><button type="button" id="file-qa" class="file-btn" data-layer="qa" role="tab" aria-selected="false" aria-controls="code-panel"><strong>Verification plan</strong><span class="file-name">Example qa file</span></button></div><div class="code-panel" id="code-panel" role="tabpanel" aria-labelledby="file-frontend" tabindex="0"><div id="active-skills-strip" class="skills-row"></div><div class="code-panel-actions"><a href="#workbench-live-demo" id="wb-scroll-demo-btn" class="mini-tab-btn">View demo</a><a href="./demos/pulseledger/index.html?v=apple-v5" target="_blank" rel="noopener" id="wb-open-demo-link" class="mini-tab-btn">Open example <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h... [truncated]
             </details>
           </div>
         </div>
@@ -204,6 +202,6 @@
     <footer id="site-footer" class="site-footer"><div class="chapter-width"><div class="footer-top"><a href="#top" class="nav-wordmark-link" translate="no"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg><span>VeloMesh</span></a><p>One vision. Every layer.</p></div><div class="footer-links"><nav aria-label="Explore"><a href="#model-orchestrator">Orchestration</a><a href="#v5-engine">Inside v5</a><a href="#super-tool-lab">Tools</a><a href="#workbench">Demos</a></nav><nav aria-label="Resources"><a href="https://github.com/RitvikChunamari/velomesh">GitHub</a><a href="https://github.com/RitvikChunamari/velomesh/blob/main/LICENSE">MIT License</a><a href="#install-section">Install</a><button type="button" id="hwf-back-to-top">Back to top</button></nav></div><p class="footer-note">VeloMesh is an independent project. Product names belong to their respective owners. Browser examples are illustrative, not live service execution.</p></div></footer>
   </div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation" hidden><div class="drawer-top"><span class="nav-wordmark-link"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg>VeloMesh</span><button type="button" id="drawer-close-btn" class="button-secondary">Close</button></div><nav class="drawer-links" aria-label="Mobile navigation"><a href="#model-orchestrator">Orchestration</a><a href="#v5-engine">Inside v5</a><a href="#super-tool-lab">Try the tools</a><a href="#workbench">Explore the demos</a><a href="#vision-spec">Vision clarity</a><a href="#install-section">Get VeloMesh</a><a href="https://github.com/RitvikChunamari/velomesh">Documentation <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav><p>Works with your existing coding agents.</p></div>
-  <script src="./app.js?v=sf-refinement" defer></script>
+  <script src="./app.js?v=routing-trace-v1" defer></script>
 </body>
 </html>

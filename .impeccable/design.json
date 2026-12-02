@@ -5,11 +5,6 @@
   "extensions": {
     "shadows": [
       {
-        "name": "product-window",
-        "value": "0 22px 64px rgba(0,0,0,.12)",
-        "purpose": "One large product stage."
-      },
-      {
         "name": "navigation-disclosure",
         "value": "0 16px 30px rgba(0,0,0,.12)",
         "purpose": "Functional navigation disclosure."

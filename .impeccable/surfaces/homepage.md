@@ -1,22 +1,22 @@
 # Homepage
 
 Mode: Persuade. Demo routes: Operate.
-Seed: none (pinned Apple-inspired direction, authorized by “just handle it”).
+Direction: interactive routing trace, approved as option #1. Retain the existing system type and white/silver/graphite palette.
 
 ## THESIS
-A single product vision becomes a coordinated workflow, without the visitor managing every layer.
+One coding task can move between specialist models without leaving the coding agent the developer already uses.
 
 ## OWN-WORLD
-VeloMesh's original V mark and interactive routing diagram distinguish it from an Apple clone or a generic SaaS page. No Apple brand marks or redistributed fonts.
+The VeloMesh mark anchors a branch diagram. The path lights up only on selection, connecting the fixed CSV export task to Plan, Build, Polish or Review. The readout shows an illustrative model and why it fits that step.
 
 ## STORY
-Six chapters: vision hero, routing showcase, engineering safeguards, tools, demo workbench, installation. All browser activity is illustrative and clearly labeled.
+Routing hero, harness compatibility, routing safeguards, playground, demo workbench, installation. Simulations are labeled; there is no real model execution in the browser.
 
 ## FIRST VIEWPORT
-Quiet white, a compact functional nav, confident two-line system-type headline and direct install/explore actions. The next section introduces the large product-stage visualization.
+Headline and install link beside the usable trace on desktop, stacked on mobile. No duplicate demo or prompt input. The fixed example stays visible while the route changes.
 
 ## FORM
-System typography, white/silver/graphite grounds, blue actions, restrained rounding. Main marketing cadence differs from the precise native-feeling operational demos. No Swiss scaffolding or repeated icon-card wall.
+System typography, white/silver/graphite surfaces, blue action and route state. A single outlined trace does the visual work. No Apple marks or redistributed fonts.
 
 ## FINISH
-Check desktop/mobile, keyboard, text zoom, theme, reduced motion/transparency and forced colors. Independent review found one field-shaping keyboard gap; the final patch adds bounded arrows/Shift/Home, focus and live position feedback. Review was single-context and Chromium-only, not manual VoiceOver/Safari proof.
+Check phase selection by pointer and keyboard, stable prompt and readout, sticky install access, no-JavaScript content, dark and forced colors, reduced motion, and mobile overflow. Report browser coverage rather than inferring Safari or screen-reader coverage.

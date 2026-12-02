@@ -1,6 +1,6 @@
 ---
 name: VeloMesh
-description: Apple-inspired product storytelling with precise native-feeling tools
+description: VeloMesh routing trace and native-feeling developer tools
 colors:
   primary: "#0071e3"
   primary-hover: "#0066cc"
@@ -58,10 +58,14 @@ colors:
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "clamp(48px, 6.35vw, 96px)"
+    fontSize: "clamp(44px, 5.2vw, 78px)"
     fontWeight: 600
     lineHeight: 0.99
-    letterSpacing: "-0.04em"
+    letterSpacing: "-0.052em"
+  display-tablet:
+    fontSize: "clamp(46px, 8vw, 68px)"
+  display-mobile:
+    fontSize: "clamp(37px, 9.8vw, 54px)"
   headline:
     fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
     fontSize: "clamp(40px, 5vw, 64px)"
@@ -69,7 +73,7 @@ typography:
     lineHeight: 1.06
     letterSpacing: "-0.04em"
   routing-heading:
-    fontSize: "clamp(28px, 3.5vw, 40px)"
+    fontSize: "clamp(22px, 2.7vw, 32px)"
   body:
     fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
     fontSize: "17px"
@@ -204,7 +208,7 @@ components:
 
 ## Overview
 
-The approved direction is an Apple-inspired product page, not an imitation Apple storefront or a macOS desktop. VeloMesh remains its own product: a concise hero leads to a large original routing demonstration, followed by a graphite engineering chapter, functional tools, a working demo stage and an installation close. The main surface is **Persuade**; PulseLedger and Kinetix are **Operate** surfaces.
+The approved direction is an Apple-inspired product page, not an imitation Apple storefront or a macOS desktop. VeloMesh remains its own product: a concise hero contains the original interactive routing trace, followed by compatibility details, followed by a graphite engineering chapter, functional tools, a working demo stage and an installation close. The main surface is **Persuade**; PulseLedger and Kinetix are **Operate** surfaces.
 
 The design was authorized with “just handle it” after the product-page recommendation. The Swiss identity was explicitly rejected. Reference material includes Apple's Human Interface Guidelines for typography, materials and motion, plus 21st.dev's composition/component catalog. No Apple marks, proprietary redistributed fonts or copied product artwork are shipped.
 
@@ -218,22 +222,22 @@ Use the platform system stack by deliberate brief, with native monospace only fo
 
 ## Layout
 
-Homepage chapters use a 1120px maximum container with 96px combined outer clearance; the hero and routing example share that alignment on desktop. Main adaptation points are 1050, 850, 600 and 350px. At narrow widths, the hierarchy becomes single-column, navigation becomes a focus-managed drawer and controls wrap rather than shrink below usable touch sizes.
+The hero and compatibility band share a 1200px maximum container with 96px combined outer clearance; the remaining chapters use the 1120px rhythm. The trace sits beside the headline above 900px and below it at narrower widths. Other adaptation points are 1050, 850, 600 and 350px. At narrow widths, the hierarchy becomes single-column, navigation becomes a focus-managed drawer and controls wrap rather than shrink below usable touch sizes.
 
 The homepage has six chapters rather than a repeated card grid. Demo workspaces retain efficient functional panels and real ledger/revision tables, with focusable internal horizontal scrolling instead of page overflow. Source files are mirrored in `docs/` for the fallback site.
 
 ## Elevation & Depth
 
-Tonal separation does most of the work. Translucency belongs to the sticky navigation/toolbars; content stays solid. The product window uses `0 22px 64px rgba(0,0,0,.12)` (mobile `0 14px 40px rgba(0,0,0,.1)`). The navigation disclosure uses `0 16px 30px rgba(0,0,0,.12)`. Do not add neon halos or decorative glass panels.
+Tonal separation does most of the work. Translucency belongs to the sticky navigation/toolbars; content stays solid. The routing trace uses an outline and a silver readout rather than a floating shadow. The navigation disclosure uses `0 16px 30px rgba(0,0,0,.12)`. Do not add neon halos or decorative glass panels.
 
 ## Shapes
 
-Pills distinguish small actions and selectors. Textareas use 12px corners, functional demo surfaces 16px, and the large product window 20px (16px on mobile). Original inline VeloMesh vector geometry is the signature mark. No generic particle spheres, geometric background grids or halftone marketing decoration.
+Pills distinguish small actions and selectors. Textareas use 12px corners, functional demo surfaces 16px, and the routing window 20px. Original inline VeloMesh vector geometry is the signature mark. No generic particle spheres, geometric background grids or halftone marketing decoration.
 
 ## Components
 
 - **Navigation:** compact system type, functional blur, native theme control, blue install action. Mobile focus is trapped while open and restored on Escape; background content becomes inert.
-- **Routing stage:** original diagram connects the user's vision, VeloMesh and four selectable phases. Keyboard roving selection and visible state are synchronized. Models/routes are clearly illustrative, not live telemetry.
+- **Routing stage:** a fixed CSV export task stays above the VeloMesh junction. Four selectable phases highlight the corresponding path and explain the model choice. Keyboard roving selection and visible state are synchronized. Models/routes are clearly illustrative, not live telemetry.
 - **Engineering disclosures:** five native details elements retain the v5 safeguards, commands and limitations without flooding the opening viewport.
 - **Tool lab and workbench:** actual local interactions, accessible selection states, clipboard-denial recovery and explicit blueprint-only fallback. Do not fabricate PASS results or executed services.
 - **Demo controls:** minimum practical 44px buttons, segmented controls with keyboard navigation, focusable charts/field, live readouts and native revision-restore actions. Theme messages are same-origin guarded.

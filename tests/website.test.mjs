@@ -12,7 +12,7 @@ test('homepage commits to the approved white, silver and graphite product-page i
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
   assert.match(html, /class="product-hero"/);
-  assert.match(html, /Route coding tasks to<br class="hero-break"\s*\/> different models\./);
+  assert.match(html, /One task\.<br\s*\/> The right model for each step\./);
   assert.match(css, /--font:\s*-apple-system, BlinkMacSystemFont, system-ui,/);
   assert.match(css, /font-optical-sizing:\s*auto/);
   assert.match(html, /class="product-window"/);
@@ -117,6 +117,16 @@ test('homepage bootstrap initializes light theme even with no optional widgets',
   assert.equal(document.documentElement.dataset.theme, 'light');
 });
 
+test('the first product section contains the routing trace and its fixed example task', () => {
+  const html = readWeb('index.html');
+  const hero = html.match(/<section class="product-hero"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(hero, /Simulation/);
+  assert.match(hero, /Add CSV export to the dashboard/);
+  assert.match(hero, /id="routing-detail"/);
+  assert.match(hero, /id="orch-active-reason"/);
+  assert.match(hero, /href="#install-section"[^>]*>Install VeloMesh/);
+});
+
 test('cycling a routing phase moves its keyboard tab stop with the selection', () => {
   const makeButton = (index) => ({
     dataset: { orchTurn: String(index) }, tabIndex: index === 0 ? 0 : -1,
@@ -126,15 +136,21 @@ test('cycling a routing phase moves its keyboard tab stop with the selection', (
   });
   const turns = Array.from({ length: 4 }, (_, index) => makeButton(index));
   const cycle = makeButton(0);
+  const reason = { textContent: '' };
+  const model = { textContent: '' };
   const document = {
     addEventListener() {},
-    getElementById(id) { return id === 'orch-cycle-btn' ? cycle : null; },
+    getElementById(id) { return { 'orch-cycle-btn': cycle, 'orch-active-reason': reason, 'orch-active-model': model }[id] || null; },
     querySelectorAll(selector) { return selector === '[data-orch-turn]' ? turns : []; }
   };
   const context = vm.createContext({ document });
   vm.runInContext(readWeb('app.js'), context);
   vm.runInContext('initModelOrchestratorAction()', context);
+  assert.match(reason.textContent, /columns/);
+  const firstModel = model.textContent;
   cycle.handlers.click();
+  assert.match(reason.textContent, /filter/);
+  assert.notEqual(firstModel, model.textContent);
   assert.equal(turns[1].attributes['aria-selected'], 'true');
   assert.equal(turns[1].tabIndex, 0);
   assert.equal(turns[0].tabIndex, -1);
@@ -163,8 +179,8 @@ test('SEO, real VeloMesh branding and existing Cloudflare protections remain int
   const html = readWeb('index.html');
   assert.ok(html.includes('href="https://velomesh.pages.dev/"'));
   assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5"'));
-  assert.ok(html.includes('href="./styles.css?v=sf-refinement"'));
-  assert.ok(html.includes('src="./app.js?v=sf-refinement"'));
+  assert.ok(html.includes('href="./styles.css?v=routing-trace-v1"'));
+  assert.ok(html.includes('src="./app.js?v=routing-trace-v1"'));
   assert.ok(html.includes('src="./demos/pulseledger/index.html?v=apple-v5"'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('velomesh-icon-tile.svg'));

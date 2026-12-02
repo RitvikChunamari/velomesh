@@ -435,6 +435,7 @@ function initModelOrchestratorAction() {
   const harnessNoteEl = document.getElementById('orch-harness-note');
   const phaseEl = document.getElementById('orch-active-phase');
   const modelEl = document.getElementById('orch-active-model');
+  const reasonEl = document.getElementById('orch-active-reason');
   const transportEl = document.getElementById('orch-active-transport');
   const headersEl = document.getElementById('orch-active-headers');
   const frameEl = document.getElementById('orch-action-frame');
@@ -470,24 +471,32 @@ function initModelOrchestratorAction() {
   const turns = [
     {
       phase: 'architecture',
+      label: 'Plan',
+      reason: 'A reasoning model decides which columns to export and where the export logic should live.',
       model: 'gpt-6.2-sol',
       transport: 'Codex CLI -m gpt-6.2-sol -> API Failover',
       headers: 'X-VeloMesh-Model: gpt-6.2-sol | X-VeloMesh-Switched: false'
     },
     {
       phase: 'frontend',
+      label: 'Build',
+      reason: 'An interface-focused model adds the export button and keeps the current dashboard filters intact.',
       model: 'gpt-6.2-astra',
       transport: 'Platform Model Cache -> Responses SSE Bridge',
       headers: 'X-VeloMesh-Model: gpt-6.2-astra | X-VeloMesh-Switched: true'
     },
     {
       phase: 'fast',
+      label: 'Polish',
+      reason: 'A faster model handles a small follow-up: wiring up the CSV filename.',
       model: 'gpt-6-luna',
       transport: 'Low-Latency Tier + RTK Output Compression',
       headers: 'X-VeloMesh-Model: gpt-6-luna | X-VeloMesh-Switched: true'
     },
     {
       phase: 'review',
+      label: 'Review',
+      reason: 'A separate verifier checks escaping, empty results and whether the export includes only the filtered rows.',
       model: 'codex-auto-review',
       transport: 'Independent Verifier -> Cross-Family Failover',
       headers: 'X-VeloMesh-Model: codex-auto-review | X-VeloMesh-Switched: true'
@@ -507,7 +516,8 @@ function initModelOrchestratorAction() {
     });
     const selectedTab = turnBtns[activeTurn];
     if (selectedTab) document.getElementById('routing-detail')?.setAttribute('aria-labelledby', selectedTab.id);
-    if (phaseEl) phaseEl.textContent = t.phase;
+    if (phaseEl) phaseEl.textContent = t.label;
+    if (reasonEl) reasonEl.textContent = t.reason;
     if (modelEl) modelEl.textContent = t.model;
     if (transportEl) transportEl.textContent = t.transport;
     if (headersEl) headersEl.textContent = t.headers;
