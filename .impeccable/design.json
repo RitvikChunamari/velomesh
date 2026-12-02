@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:47:45.303807+00:00",
+  "title": "Design System: VeloMesh",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "product-window",
+        "value": "0 22px 64px rgba(0,0,0,.12)",
+        "purpose": "One large product stage."
+      },
+      {
+        "name": "navigation-disclosure",
+        "value": "0 16px 30px rgba(0,0,0,.12)",
+        "purpose": "Functional navigation disclosure."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Short optional state transitions; reduced motion disables animations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1050px"
+      },
+      {
+        "name": "navigation",
+        "value": "850px"
+      },
+      {
+        "name": "mobile",
+        "value": "600px"
+      },
+      {
+        "name": "compact",
+        "value": "350px"
+      }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "One vision. Every layer.",
+    "overview": "Apple-inspired product storytelling, with original VeloMesh routing geometry and native-feeling demo interfaces. White/silver/graphite with restrained blue actions.",
+    "keyCharacteristics": [
+      "Six editorial chapters",
+      "Functional materials only",
+      "System typography by brief",
+      "Truthful illustrative tools"
+    ],
+    "rules": [
+      {
+        "name": "Content before chrome",
+        "body": "Translucency separates functional navigation; product content stays solid.",
+        "section": "elevation"
+      },
+      {
+        "name": "Evidence is not decoration",
+        "body": "Never show fabricated PASS receipts or live telemetry for a local simulation.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Preserve keyboard-equivalent interactions.",
+      "Respect motion, contrast and transparency preferences.",
+      "Cache-bust all changed public assets together."
+    ],
+    "donts": [
+      "Do not reintroduce Swiss grids or particle decoration.",
+      "Do not distribute Apple logos or proprietary font files.",
+      "Do not use gradient headlines or neon glows."
+    ]
+  }
+}

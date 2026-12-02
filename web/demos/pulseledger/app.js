@@ -186,6 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateScrubText() {
     if (!scrubEl) return;
     const val = Math.round((springPos[hoverMonthIdx] || 0) * 100);
+    canvas?.setAttribute('aria-valuenow', String(hoverMonthIdx + 1));
+    canvas?.setAttribute('aria-valuetext', `Month ${hoverMonthIdx + 1}, ${formatUsdCompact(val)} projected`);
     scrubEl.textContent = `Scrub chart: M${String(hoverMonthIdx + 1).padStart(2, '0')} · ${formatUsdCompact(val)} projected`;
   }
 
@@ -193,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!canvas || !ctx) return;
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(300, Math.floor(rect.width || 1120));
+    const w = Math.max(1, Math.floor(rect.width || 1120));
     const h = Math.max(200, Math.floor(rect.height || 300));
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
@@ -216,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Horizontal Swiss hairlines + axis scale
     ctx.strokeStyle = c.rule;
     ctx.lineWidth = 1;
-    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.font = '12px -apple-system, system-ui, sans-serif';
     ctx.fillStyle = c.muted;
     ctx.textBaseline = 'middle';
 
@@ -254,8 +256,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.lineTo(xAt(0), h - pad.bottom);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
-    grad.addColorStop(0, c.isLight ? 'rgba(61, 77, 199, 0.22)' : 'rgba(82, 99, 232, 0.28)');
-    grad.addColorStop(1, c.isLight ? 'rgba(61, 77, 199, 0.01)' : 'rgba(82, 99, 232, 0.01)');
+    grad.addColorStop(0, c.isLight ? 'rgba(0, 113, 227, 0.13)' : 'rgba(112, 183, 255, 0.22)');
+    grad.addColorStop(1, c.isLight ? 'rgba(0, 113, 227, 0.01)' : 'rgba(112, 183, 255, 0.01)');
     ctx.fillStyle = grad;
     ctx.fill();
 
@@ -408,6 +410,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('pl-btn-rls-attack')?.addEventListener('click', simulateCrossTenantRlsBlock);
 
+  canvas?.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    hoverMonthIdx = event.key === 'Home' ? 0 : event.key === 'End' ? 35
+      : Math.max(0, Math.min(35, hoverMonthIdx + (['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1)));
+    drawChart();
+  });
+
   canvas?.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const padLeft = 68;
@@ -420,11 +430,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const applyTheme = (mode) => {
     if (mode === 'light') document.documentElement.dataset.theme = 'light';
     else delete document.documentElement.dataset.theme;
+    document.getElementById('pl-theme-toggle')?.setAttribute('aria-pressed', String(mode !== 'light'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f5f5f7' : '#161617');
     drawChart();
   };
 
   document.getElementById('pl-theme-toggle')?.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+
+  // Native segmented controls: arrow navigation follows their visual order.
+  document.querySelectorAll('[role="tablist"]').forEach((group) => {
+    group.addEventListener('keydown', (event) => {
+      const tabs = [...group.querySelectorAll('[role="tab"]')];
+      const index = tabs.indexOf(document.activeElement);
+      if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      tabs[next].click();
+    });
   });
 
   window.addEventListener('message', (event) => {

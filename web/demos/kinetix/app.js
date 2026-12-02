@@ -14,6 +14,15 @@ function pseudoHashHex(seedStr) {
   return `${part}${part.split('').reverse().join('')}`;
 }
 
+function shapeFieldByKey(pointer, key, largeStep = false) {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(key)) return null;
+  const step = largeStep ? .15 : .05;
+  const clamp = n => Math.max(0, Math.min(1, Math.round(n * 100) / 100));
+  const x = key === 'Home' ? .5 : clamp(pointer.x + (key === 'ArrowRight' ? step : key === 'ArrowLeft' ? -step : 0));
+  const y = key === 'Home' ? .5 : clamp(pointer.y + (key === 'ArrowDown' ? step : key === 'ArrowUp' ? -step : 0));
+  return { ...pointer, x, y, active: true, vx: 0, vy: 0 };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.getElementById('kx-shader-canvas');
@@ -146,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .map((r) => {
           const activeClass = r.id === state.activeRevId ? ' active' : '';
           return `<tr class="kx-revision-row${activeClass}" data-rev-id="${r.id}">
-            <td>${r.id}</td>
+            <td><button type="button" class="kx-revision-button" aria-label="Restore ${r.id}" aria-pressed="${r.id === state.activeRevId}">${r.id}</button></td>
             <td>${r.author}</td>
             <td>${r.preset} · f=${r.frequency.toFixed(1)} h=${r.harmonics}</td>
             <td>${r.r2Asset}</td>
@@ -173,6 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
             text: `Restored Postgres ${picked.id} (${picked.preset}, clock=#${picked.clock})`
           });
           renderUI();
+          if (reduced) drawShaderFrame();
+          revBodyEl.querySelector(`[data-rev-id="${picked.id}"] button`)?.focus({ preventScroll: true });
         });
       });
     }
@@ -184,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!canvas || !ctx) return;
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(300, Math.floor(rect.width || 1120));
+    const w = Math.max(1, Math.floor(rect.width || 1120));
     const h = Math.max(200, Math.floor(rect.height || 310));
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
@@ -312,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Draw remote collaborator CRDT cursor markers (Spectral Cyan & Copper-Amber optical reticles)
-    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.font = '12px -apple-system, system-ui, sans-serif';
     state.peers.forEach((peer, idx) => {
       const shiftX = reduced ? 0 : Math.sin(phaseTime * 0.7 + idx * 2.1) * 0.08;
       const shiftY = reduced ? 0 : Math.cos(phaseTime * 0.6 + idx * 1.4) * 0.06;
@@ -450,6 +461,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('kx-btn-commit-rev')?.addEventListener('click', commitPostgresRevision);
   document.getElementById('kx-btn-crdt-conflict')?.addEventListener('click', simulateConcurrentConflictMerge);
 
+  const announceFieldPosition = () => {
+    const output = document.getElementById('kx-field-position');
+    if (output) output.textContent = `Field center: X ${Math.round(state.pointer.x * 100)}%, Y ${Math.round(state.pointer.y * 100)}%`;
+  };
+  canvas?.addEventListener('keydown', (event) => {
+    const next = shapeFieldByKey(state.pointer, event.key, event.shiftKey);
+    if (!next) return;
+    event.preventDefault();
+    state.pointer = next;
+    announceFieldPosition();
+    // Keyboard input must remain visible even when animation is disabled.
+    if (reduced) drawShaderFrame();
+  });
+  canvas?.addEventListener('pointerup', announceFieldPosition);
   canvas?.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
@@ -461,11 +486,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const applyTheme = (mode) => {
     if (mode === 'light') document.documentElement.dataset.theme = 'light';
     else delete document.documentElement.dataset.theme;
+    document.getElementById('kx-theme-toggle')?.setAttribute('aria-pressed', String(mode !== 'light'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f5f5f7' : '#161617');
     drawShaderFrame();
   };
 
   document.getElementById('kx-theme-toggle')?.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+
+  // Native segmented controls: arrow navigation follows their visual order.
+  document.querySelectorAll('[role="tablist"]').forEach((group) => {
+    group.addEventListener('keydown', (event) => {
+      const tabs = [...group.querySelectorAll('[role="tab"]')];
+      const index = tabs.indexOf(document.activeElement);
+      if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      tabs[next].click();
+    });
   });
 
   window.addEventListener('message', (event) => {

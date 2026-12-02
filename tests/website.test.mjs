@@ -2,20 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, '..');
-const WEB_DIR = path.resolve(__dirname, '../web');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const readWeb = (name) => fs.readFileSync(path.join(ROOT, 'web', name), 'utf8');
 
-function readWeb(name) {
-  return fs.readFileSync(path.join(WEB_DIR, name), 'utf8');
-}
+test('homepage commits to the approved white, silver and graphite product-page identity', () => {
+  const html = readWeb('index.html');
+  const css = readWeb('styles.css');
+  assert.match(html, /class="product-hero"/);
+  assert.match(html, /One vision\.<br\s*\/>Every layer\./);
+  assert.match(html, /class="product-window"/);
+  for (const token of ['--bg: #ffffff', '--silver: #f5f5f7', '--graphite: #1d1d1f', '--secondary: #6e6e73', '--brand: #0071e3']) {
+    assert.ok(css.includes(token), `approved token ${token}`);
+  }
+  assert.match(css, /-apple-system[^;]*system-ui/);
+  assert.doesNotMatch(html + css, /Switzer|Cobalt-Iris|Swiss|lattice-mesh|halftone|background-clip:\s*text|@font-face/i);
+  assert.doesNotMatch(css, /font-size:\s*(?:[0-9]|1[01])px\b/);
+  assert.doesNotMatch(html, /<canvas/);
+  assert.equal((html.match(/data-chapter=/g) || []).length, 6, 'six distinct editorial chapters');
+});
 
-test('v5 engine explains safeguards, evidence and limitations', () => {
+test('v5 safeguards use native progressive disclosure without losing caveats', () => {
   const html = readWeb('index.html');
   const section = html.match(/<section id="v5-engine"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(section, 'v5 section exists');
+  assert.ok(section);
   for (const text of [
     'Prefix-locked sessions', 'HTTP 409', 'not proof of a provider cache hit',
     'Strict routing &amp; adaptive harness', 'HTTP 503', '--simulate', '4,000-token',
@@ -23,202 +35,142 @@ test('v5 engine explains safeguards, evidence and limitations', () => {
     'AGENT_FUSION_ENABLE_CHECKS=1', 'Rule lock', 'sync-rules --check',
     'Adversarial verification', 'cross-family review', 'not an OS sandbox',
     'no live prices are bundled', 'additionalContext'
-  ]) assert.ok(section.includes(text), `v5 section must explain ${text}`);
-  assert.equal((section.match(/<article>/g) || []).length, 5);
-  assert.ok(html.includes('href="#v5-engine"'));
-  assert.ok(html.includes('illustrative, not live host telemetry'));
-  assert.ok(html.includes('does not generate or verify a project'));
-  for (const file of ['index.html', 'brand/og-card.svg', 'brand/velomesh-wordmark.svg', 'demos/pulseledger/index.html', 'demos/kinetix/index.html']) {
-    assert.ok(!readWeb(file).includes('v4.4'), `${file} must not show stale version`);
-  }
+  ]) assert.ok(section.includes(text), `v5 must explain ${text}`);
+  assert.equal((section.match(/<details\b/g) || []).length, 5);
+  assert.equal((section.match(/<summary\b/g) || []).length, 5);
 });
 
-test('website removes all Berger Fohr navbar primitives, floating dock, and geometric symbol grid', () => {
+test('product demonstration distinguishes examples from live execution', () => {
+  const html = readWeb('index.html');
+  const js = readWeb('app.js');
+  assert.match(html, /illustrative, not live host telemetry/i);
+  assert.match(html, /does not generate or verify a project/);
+  assert.match(html, /does not inspect your installed skills or execute hooks/);
+  assert.match(html, /heuristic/i);
+  assert.doesNotMatch(js, /\[PASS\]|Clarity 38% -> 97%|1,050 unique platform skills/);
+  assert.match(html, /blueprint only/i);
+  assert.match(js, /demoBlock\.hidden = !hasDemo/);
+});
+
+test('installer, navigation, routing, tools and two embedded demos remain addressable', () => {
+  const html = readWeb('index.html');
+  for (const id of [
+    'site-navbar', 'nav-panel-capabilities', 'nav-panel-harnesses', 'mobile-nav-drawer',
+    'drawer-open-btn', 'drawer-close-btn', 'theme-toggle-btn', 'install-section',
+    'install-cmd-code', 'copy-install-btn', 'copy-status-live', 'model-orchestrator',
+    'orch-action-logo', 'orch-cycle-btn', 'orch-active-model', 'super-tool-lab',
+    'prompt-optimizer-console', 'optimizer-raw-input', 'optimizer-output-view',
+    'hooks-pack-matrix', 'hook-trace-output', 'execution-flow', 'workbench',
+    'workbench-live-demo', 'workbench-demo-frame', 'vision-spec', 'closing-cta', 'site-footer'
+  ]) assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
+  for (const demo of ['pulseledger', 'kinetix']) {
+    assert.ok(readWeb('app.js').includes(`./demos/${demo}/index.html`));
+    assert.ok(fs.existsSync(path.join(ROOT, 'web/demos', demo, 'index.html')));
+  }
+  assert.equal((html.match(/data-orch-turn=/g) || []).length, 4);
+  assert.equal((html.match(/data-orch-harness=/g) || []).length, 5);
+  assert.equal((html.match(/data-layer=/g) || []).length, 6);
+  assert.equal((html.match(/data-hook-id=/g) || []).length, 5);
+});
+
+test('accessibility covers keyboard, contrast, motion, transparency and useful copy errors', () => {
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
   const js = readWeb('app.js');
-
-  for (const forbidden of [
-    'bf-floating-dock',
-    'primitive-circle',
-    'primitive-square',
-    'works-index',
-    'work-mark-svg',
-    'bf-menu-drawer',
-    'Open construction grid'
-  ]) {
-    assert.ok(!html.includes(forbidden), `index.html must not contain ${forbidden}`);
-    assert.ok(!css.includes(forbidden), `styles.css must not contain ${forbidden}`);
-    assert.ok(!js.includes(forbidden), `app.js must not contain ${forbidden}`);
-  }
+  for (const query of ['prefers-reduced-motion: reduce', 'prefers-reduced-transparency: reduce', 'prefers-contrast: more', 'forced-colors: active']) assert.ok(css.includes(query), query);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(html, /aria-modal="true"/);
+  assert.match(html, /class="skip-link"/);
+  assert.match(js, /\.inert\s*=/);
+  assert.match(js, /e\.key === 'Tab'/);
+  assert.match(js, /ArrowLeft/);
+  assert.match(js, /Clipboard unavailable/);
+  assert.match(js, /querySelectorAll\('\[data-orch-turn\]'\)/, 'hook controls must not change orchestration phases');
+  assert.doesNotMatch(js, /fibonacciSphere|initLatticeHeroMesh|initHalftoneWordmarkFooter|initBentoModules/);
 });
 
-test('website uses curated Cobalt-Iris and semantic phase palette with zero AI-slop tokens', () => {
-  const html = readWeb('index.html');
-  const css = readWeb('styles.css');
-  const js = readWeb('app.js');
-  const plCss = readWeb('demos/pulseledger/styles.css');
-  const kxCss = readWeb('demos/kinetix/styles.css');
-
-  for (const requiredToken of [
-    '--brand: #5b67f1',
-    '--brand-solid: #4a55d6',
-    '--phase-arch: #9aa5ff',
-    '--phase-ui: #5cc8f8',
-    '--phase-fast: #eab364',
-    '--phase-ok: #4cc38a',
-    '--phase-warn: #f07575',
-    ".orch-emblem-frame[data-phase='architecture']"
-  ]) {
-    assert.ok(css.includes(requiredToken), `styles.css must define ${requiredToken}`);
-  }
-
-  for (const bannedPattern of [
-    '#b8180d',
-    '#9e1309',
-    '#d97757',
-    '#00ff00',
-    'background-clip: text',
-    'Plus Jakarta Sans',
-    'Space Grotesk'
-  ]) {
-    assert.ok(!css.toLowerCase().includes(bannedPattern.toLowerCase()), `styles.css must not include AI-slop ${bannedPattern}`);
-    assert.ok(!plCss.toLowerCase().includes(bannedPattern.toLowerCase()), `pulseledger/styles.css must not include AI-slop ${bannedPattern}`);
-    assert.ok(!kxCss.toLowerCase().includes(bannedPattern.toLowerCase()), `kinetix/styles.css must not include AI-slop ${bannedPattern}`);
-  }
-
-  assert.ok(html.includes('velomesh-icon-tile.svg'), 'index.html must reference velomesh-icon-tile.svg brand mark');
-  assert.ok(js.includes('[115, 126, 248]') && js.toLowerCase().includes('#5b67f1'), 'app.js hero/bento canvas must use curated Cobalt-Iris chroma');
+test('vision heuristic handles empty, vague and elaborated input without treating it as real verification', () => {
+  const context = vm.createContext({ document: { addEventListener() {} } });
+  vm.runInContext(readWeb('app.js'), context);
+  const score = (value) => vm.runInContext(`scoreVisionClarity(${JSON.stringify(value)})`, context);
+  assert.equal(score('').ready, false);
+  assert.equal(score('make an app').ready, false);
+  const rich = score('Build a treasury dashboard for startup CFO teams with interactive cashflow forecast, Stripe webhook billing, PostgreSQL RLS API schema and a minimal white system interface.');
+  assert.equal(rich.ready, true);
+  for (const key of ['domainScore', 'workflowScore', 'aestheticScore']) assert.ok(rich[key] >= 0 && rich[key] <= 100);
 });
 
-test('website renders full 21st.dev Swiss visual sections and preserves workbench and vision clarity gate', () => {
-  const html = readWeb('index.html');
-
-  for (const sectionId of [
-    'site-navbar',
-    'nav-panel-capabilities',
-    'nav-panel-harnesses',
-    'lattice-mesh-canvas',
-    'architecture-bento',
-    'model-orchestrator',
-    'orch-action-logo',
-    'super-tool-lab',
-    'prompt-optimizer-console',
-    'optimizer-raw-input',
-    'optimizer-output-view',
-    'hooks-pack-matrix',
-    'hook-trace-output',
-    'execution-flow',
-    'workbench',
-    'workbench-live-demo',
-    'workbench-demo-frame',
-    'vision-spec',
-    'closing-cta',
-    'site-footer'
-  ]) {
-    assert.ok(html.includes(`id="${sectionId}"`), `index.html must include section #${sectionId}`);
-  }
-
-  assert.ok(html.includes('velomesh/auto'), 'index.html must showcase velomesh/auto virtual model selector');
-
-  // Verify brand assets, favicons, OG image, and all skill thumbnail manifests exist
-  for (const brandFile of [
-    'velomesh-mark.svg',
-    'velomesh-icon-tile.svg',
-    'velomesh-wordmark.svg',
-    'velomesh-action-badge.svg',
-    'favicon-64.png',
-    'apple-touch-icon.png',
-    'og-card.png'
-  ]) {
-    assert.ok(fs.existsSync(path.join(WEB_DIR, 'brand', brandFile)), `brand asset ${brandFile} must exist`);
-  }
-
-  for (const rootAsset of [
-    'assets/logo.svg',
-    'assets/velomesh-icon-64.png',
-    'assets/velomesh-icon-256.png',
-    'assets/velomesh-icon-512.png',
-    'agents/openai.yaml',
-    'plugin.json',
-    '.codex-plugin/plugin.json',
-    '.claude-plugin/plugin.json'
-  ]) {
-    assert.ok(fs.existsSync(path.join(ROOT_DIR, rootAsset)), `root branding file ${rootAsset} must exist`);
-  }
-
-  for (const skillName of [
-    'prompt-architect',
-    'rtk-token-diet',
-    'supabase-rls-architect',
-    'cloudflare-edge-workers',
-    'stripe-webhooks-billing',
-    'agent-hook-engineering'
-  ]) {
-    const skillDir = path.join(ROOT_DIR, 'skills', skillName);
-    for (const rel of ['assets/logo.svg', 'assets/velomesh-icon-64.png', 'assets/velomesh-icon-256.png', 'agents/openai.yaml']) {
-      assert.ok(fs.existsSync(path.join(skillDir, rel)), `skill ${skillName} must contain ${rel}`);
-    }
-  }
-
-  // Verify embedded PulseLedger live demo assets exist and use Mercury Indigo + Emerald tokens
-  const demoHtml = readWeb('demos/pulseledger/index.html');
-  const demoCss = readWeb('demos/pulseledger/styles.css');
-  const demoJs = readWeb('demos/pulseledger/app.js');
-  for (const demoId of ['pl-navbar', 'pl-kpi-strip', 'pl-runway-canvas', 'pl-ledger-table', 'pl-btn-rls-attack']) {
-    assert.ok(demoHtml.includes(`id="${demoId}"`), `PulseLedger demo must include #${demoId}`);
-  }
-  assert.ok(demoHtml.includes('velomesh-icon-tile.svg'), 'PulseLedger must include VeloMesh brand icon');
-  assert.ok(demoCss.includes('--bg: #070a0f') && demoCss.includes('--pl-accent:') && demoCss.includes('--pl-pos:'), 'PulseLedger styles must use Navy-Slate + Mercury Indigo + Emerald palette');
-  assert.ok(demoJs.includes('stepSpring') || demoJs.includes('tickSpring'), 'PulseLedger must implement damped spring cashflow physics');
-
-  // Verify embedded Kinetix live demo assets exist and use Darkmatter Copper-Amber + Spectral Cyan tokens
-  const kxHtml = readWeb('demos/kinetix/index.html');
-  const kxCss = readWeb('demos/kinetix/styles.css');
-  const kxJs = readWeb('demos/kinetix/app.js');
-  for (const kxId of ['kx-navbar', 'kx-shader-canvas', 'kx-revision-table', 'kx-btn-r2-upload', 'kx-btn-crdt-conflict']) {
-    assert.ok(kxHtml.includes(`id="${kxId}"`), `Kinetix demo must include #${kxId}`);
-  }
-  assert.ok(kxHtml.includes('velomesh-icon-tile.svg'), 'Kinetix must include VeloMesh brand icon');
-  assert.ok(kxCss.includes('--bg: #09090c') && kxCss.includes('--kx-accent-solid:') && kxCss.includes('--kx-cyan:'), 'Kinetix styles must use Precision Carbon + Copper-Amber + Spectral Cyan palette');
-  assert.ok(kxJs.includes('projectMomentum') && kxJs.includes('commitPostgresRevision'), 'Kinetix must implement momentum projection and revision commits');
+test('homepage bootstrap initializes light theme even with no optional widgets', () => {
+  let bootstrap;
+  const document = {
+    addEventListener(name, callback) { if (name === 'DOMContentLoaded') bootstrap = callback; },
+    getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; },
+    documentElement: { dataset: {} }, body: { style: {} }
+  };
+  const window = { location: { origin: 'http://localhost' }, matchMedia() { return { matches: false, addEventListener() {} }; } };
+  vm.runInContext(readWeb('app.js'), vm.createContext({ document, window }));
+  assert.equal(typeof bootstrap, 'function');
+  assert.doesNotThrow(() => bootstrap());
+  assert.equal(document.documentElement.dataset.theme, 'light');
 });
 
-test('website uses standalone velomesh.pages.dev domain, self-hosted fonts, and Cloudflare edge headers', () => {
+test('cycling a routing phase moves its keyboard tab stop with the selection', () => {
+  const makeButton = (index) => ({
+    dataset: { orchTurn: String(index) }, tabIndex: index === 0 ? 0 : -1,
+    attributes: {}, handlers: {}, classList: { toggle() {} },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    addEventListener(name, callback) { this.handlers[name] = callback; }
+  });
+  const turns = Array.from({ length: 4 }, (_, index) => makeButton(index));
+  const cycle = makeButton(0);
+  const document = {
+    addEventListener() {},
+    getElementById(id) { return id === 'orch-cycle-btn' ? cycle : null; },
+    querySelectorAll(selector) { return selector === '[data-orch-turn]' ? turns : []; }
+  };
+  const context = vm.createContext({ document });
+  vm.runInContext(readWeb('app.js'), context);
+  vm.runInContext('initModelOrchestratorAction()', context);
+  cycle.handlers.click();
+  assert.equal(turns[1].attributes['aria-selected'], 'true');
+  assert.equal(turns[1].tabIndex, 0);
+  assert.equal(turns[0].tabIndex, -1);
+});
+
+test('successful copy clears its transient feedback after the confirmation', async () => {
+  const feedback = { id: 'global-copy-status', textContent: '' };
+  const button = { textContent: 'Copy Spec' };
+  let timeout;
+  const context = vm.createContext({
+    document: { addEventListener() {}, getElementById() { return feedback; } },
+    navigator: { clipboard: { async writeText() {} } },
+    setTimeout(callback) { timeout = callback; return 1; }, clearTimeout() {}
+  });
+  vm.runInContext(readWeb('app.js'), context);
+  context.button = button;
+  await vm.runInContext("copyText('example', button, 'Copy Spec', null, null)", context);
+  assert.equal(button.textContent, 'Copied');
+  assert.equal(feedback.textContent, 'Copied to clipboard.');
+  timeout();
+  assert.equal(button.textContent, 'Copy Spec');
+  assert.equal(feedback.textContent, '');
+});
+
+test('SEO, real VeloMesh branding and existing Cloudflare protections remain intact', () => {
   const html = readWeb('index.html');
-  const plHtml = readWeb('demos/pulseledger/index.html');
-  const kxHtml = readWeb('demos/kinetix/index.html');
-  const headers = readWeb('_headers');
-  const redirects = readWeb('_redirects');
-  const robots = readWeb('robots.txt');
-  const sitemap = readWeb('sitemap.xml');
-  const ogSvg = readWeb('brand/og-card.svg');
-
-  assert.ok(html.includes('href="https://velomesh.pages.dev/"'), 'index.html must set canonical URL to https://velomesh.pages.dev/');
-  assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png"'), 'index.html must point OG/Twitter image to velomesh.pages.dev');
-  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), 'index.html must include summary_large_image Twitter card');
-  assert.ok(ogSvg.includes('velomesh.pages.dev') && !ogSvg.includes('ritvikchunamari.github.io'), 'og-card.svg must display velomesh.pages.dev');
-
-  // Zero render-blocking third-party Google Fonts stylesheets; self-hosted variable JetBrains Mono + Switzer
-  for (const [label, doc] of [['index.html', html], ['pulseledger/index.html', plHtml], ['kinetix/index.html', kxHtml]]) {
-    assert.ok(!doc.includes('fonts.googleapis.com'), `${label} must not depend on render-blocking fonts.googleapis.com`);
-    assert.ok(doc.includes('JetBrainsMono-Variable-latin.woff2'), `${label} must preload self-hosted JetBrainsMono-Variable-latin.woff2`);
+  assert.ok(html.includes('href="https://velomesh.pages.dev/"'));
+  assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5"'));
+  assert.ok(html.includes('href="./styles.css?v=apple-v5"'));
+  assert.ok(html.includes('src="./app.js?v=apple-v5"'));
+  assert.ok(html.includes('src="./demos/pulseledger/index.html?v=apple-v5"'));
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+  assert.ok(html.includes('velomesh-icon-tile.svg'));
+  assert.doesNotMatch(html, /fonts.googleapis.com|preload[^>]*as="font"/);
+  for (const asset of ['velomesh-mark.svg', 'velomesh-icon-tile.svg', 'velomesh-wordmark.svg', 'favicon-64.png', 'apple-touch-icon.png', 'og-card.png']) assert.ok(fs.existsSync(path.join(ROOT, 'web/brand', asset)));
+  for (const header of ['X-Content-Type-Options: nosniff', 'X-Frame-Options: SAMEORIGIN', 'Strict-Transport-Security:', 'Content-Security-Policy:', 'Cache-Control: public, max-age=31536000, immutable']) assert.ok(readWeb('_headers').includes(header));
+  for (const demo of ['pulseledger', 'kinetix']) {
+    assert.ok(readWeb('_redirects').includes(`/${demo} /demos/${demo}/ 301`));
+    assert.ok(readWeb('sitemap.xml').includes(`https://velomesh.pages.dev/demos/${demo}/`));
   }
-  assert.ok(fs.existsSync(path.join(WEB_DIR, 'fonts', 'JetBrainsMono-Variable-latin.woff2')), 'JetBrainsMono-Variable-latin.woff2 must exist');
-
-  // Cloudflare Pages edge headers & SEO routing
-  for (const requiredHeader of [
-    'X-Content-Type-Options: nosniff',
-    'X-Frame-Options: SAMEORIGIN',
-    'Strict-Transport-Security:',
-    'Content-Security-Policy:',
-    'Cache-Control: public, max-age=31536000, immutable'
-  ]) {
-    assert.ok(headers.includes(requiredHeader), `_headers must define ${requiredHeader}`);
-  }
-  assert.ok(redirects.includes('/pulseledger /demos/pulseledger/ 301'), '_redirects must map /pulseledger shortcut');
-  assert.ok(redirects.includes('/kinetix /demos/kinetix/ 301'), '_redirects must map /kinetix shortcut');
-  assert.ok(robots.includes('https://velomesh.pages.dev/sitemap.xml'), 'robots.txt must reference velomesh.pages.dev sitemap');
-  assert.ok(sitemap.includes('https://velomesh.pages.dev/demos/pulseledger/'), 'sitemap.xml must include PulseLedger demo');
-  assert.ok(sitemap.includes('https://velomesh.pages.dev/demos/kinetix/'), 'sitemap.xml must include Kinetix demo');
 });

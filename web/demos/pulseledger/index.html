@@ -1,17 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseLedger — Multi-Tenant AI Treasury OS</title>
-  <meta name="description" content="Series-A CFO multi-tenant AI treasury platform with damped-spring cashflow forecasting, FastAPI + PostgreSQL RLS, and Stripe HMAC webhook ingestion." />
-  <meta name="theme-color" content="#070a0f" />
+  <meta name="description" content="An interactive, illustrative treasury workspace. Explore cashflow scenarios, simulated Stripe events, and tenant-scoped ledgers in your browser." />
+  <meta name="theme-color" content="#f5f5f7" />
   <link rel="canonical" href="https://velomesh.pages.dev/demos/pulseledger/" />
   <link rel="icon" type="image/svg+xml" href="../../brand/velomesh-icon-tile.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="../../brand/favicon-64.png" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../fonts/Switzer-600.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../fonts/JetBrainsMono-Variable-latin.woff2" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=apple-v5" />
 </head>
 <body>
   <div class="pl-shell">
@@ -22,89 +20,94 @@
             <path class="pl-mark-core" fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/>
             <path class="pl-mark-accent" fill="currentColor" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/>
           </svg>
-          <span class="pl-wordmark" translate="no">PULSELEDGER</span>
+          <span class="pl-wordmark" translate="no">PulseLedger</span>
         </a>
-        <span class="pl-edition-tag">AI TREASURY · RLS</span>
+        <span class="pl-edition-tag">Treasury workspace</span>
       </div>
 
       <div class="pl-tenant-switcher" role="tablist" aria-label="Tenant RLS Context">
-        <button type="button" class="pl-tab-btn active" role="tab" aria-selected="true" data-tenant="kinetix">01 Kinetix Labs (Series A)</button>
-        <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-tenant="aether">02 Aether Compute (Series A)</button>
-        <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-tenant="veridian">03 Veridian Bio (Seed+)</button>
+        <button type="button" class="pl-tab-btn active" role="tab" aria-selected="true" data-tenant="kinetix">Kinetix Labs</button>
+        <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-tenant="aether">Aether Compute</button>
+        <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-tenant="veridian">Veridian Bio</button>
       </div>
 
       <div class="pl-nav-actions">
-        <button type="button" id="pl-theme-toggle" class="pl-outline-btn" aria-label="Switch color polarity">Polarity</button>
+        <button type="button" id="pl-theme-toggle" class="pl-outline-btn" aria-label="Dark appearance" aria-pressed="false">Dark mode</button>
         <a href="../../index.html#workbench" class="pl-outline-btn pl-back-link" target="_top">
           <img src="../../brand/velomesh-icon-tile.svg" alt="" width="14" height="14" class="pl-vm-badge-icon" />
-          <span>← VeloMesh Workbench</span>
+          <span>VeloMesh Workbench</span>
         </a>
       </div>
     </header>
 
     <main id="top" class="pl-main">
-      <!-- 4-COLUMN SWISS METRIC HAIRLINE STRIP -->
+      <div class="pl-workspace-heading">
+        <div><h1>Treasury overview</h1><p>Explore cashflow, compare scenarios, and inspect tenant isolation.</p></div>
+        <p class="pl-demo-note">Interactive demo · Illustrative data<br />Runs locally. No live services.</p>
+      </div>
+      <!-- Treasury summary -->
       <section id="pl-kpi-strip" class="pl-kpi-strip" aria-label="Tenant Treasury Key Metrics">
         <div class="pl-kpi-cell">
-          <span class="pl-kpi-label">01 Liquid Treasury</span>
+          <span class="pl-kpi-label">Liquid treasury</span>
           <strong id="pl-kpi-cash" class="pl-kpi-value">$14,200,000</strong>
           <span id="pl-kpi-cash-sub" class="pl-kpi-sub">Mercury Ops $4.2M · T-Bills $10.0M</span>
         </div>
 
         <div class="pl-kpi-cell">
-          <span class="pl-kpi-label">02 Net Monthly Burn</span>
+          <span class="pl-kpi-label">Net monthly burn</span>
           <strong id="pl-kpi-burn" class="pl-kpi-value">-$385,000/mo</strong>
           <span id="pl-kpi-burn-sub" class="pl-kpi-sub">Gross $510K · Stripe MRR +$125K</span>
         </div>
 
         <div class="pl-kpi-cell">
-          <span class="pl-kpi-label">03 Runway Projection</span>
+          <span class="pl-kpi-label">Projected runway</span>
           <strong id="pl-kpi-runway" class="pl-kpi-value">36.9 Months</strong>
           <span id="pl-kpi-runway-sub" class="pl-kpi-sub">Zero-Cash Horizon: Dec 2029</span>
         </div>
 
         <div class="pl-kpi-cell">
-          <span class="pl-kpi-label">04 RLS &amp; Webhook Status</span>
+          <span class="pl-kpi-label">Isolation &amp; ingestion</span>
           <strong id="pl-kpi-rls" class="pl-kpi-value is-ok">RLS ENFORCED · HMAC 202</strong>
           <span id="pl-kpi-tenant-uuid" class="pl-kpi-sub">tenant_id: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d</span>
         </div>
       </section>
 
-      <!-- INTERACTIVE DAMPED-SPRING 36-MONTH CASHFLOW STAGE -->
+      <!-- Interactive cashflow projection -->
       <section id="pl-stage" class="pl-stage" aria-label="Interactive Spring Cashflow Projection">
+        <div class="pl-stage-heading"><h2>Cashflow forecast</h2><p id="pl-chart-help">36 months · Inspect with your pointer or arrow keys.</p></div>
         <div class="pl-stage-bar">
           <div class="pl-scenario-group" role="tablist" aria-label="Treasury Scenario">
-            <button type="button" class="pl-tab-btn active" role="tab" aria-selected="true" data-scenario="base">Base Forecast</button>
-            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="hiring">Scale Engineering (+22% Burn)</button>
-            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="bridge">Series-B Bridge (+$8M)</button>
-            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="contraction">Preserve Capital (-18% Spend)</button>
+            <button type="button" class="pl-tab-btn active" role="tab" aria-selected="true" data-scenario="base">Base forecast</button>
+            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="hiring">Scale team · +22% burn</button>
+            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="bridge">Series B · +$8M</button>
+            <button type="button" class="pl-tab-btn" role="tab" aria-selected="false" data-scenario="contraction">Preserve · −18% spend</button>
           </div>
 
           <div class="pl-stage-actions">
             <span id="pl-scrub-readout" class="pl-scrub-readout">Scrub chart: M12 · $9.84M projected</span>
-            <button type="button" id="pl-fire-webhook-btn" class="pl-solid-btn">+ Simulate Stripe Webhook (invoice.paid +$48K)</button>
+            <button type="button" id="pl-fire-webhook-btn" class="pl-solid-btn">Simulate invoice · +$48K</button>
           </div>
         </div>
 
         <div class="pl-canvas-frame">
-          <canvas id="pl-runway-canvas" width="1120" height="320" aria-label="36-Month Damped Spring Cashflow Projection"></canvas>
+          <canvas id="pl-runway-canvas" width="1120" height="320" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="36" aria-valuenow="12" aria-label="Forecast month" aria-describedby="pl-chart-help pl-scrub-readout"></canvas>
         </div>
       </section>
 
-      <!-- 2-COLUMN ARCHITECTURE & LEDGER VERIFICATION CONSOLE -->
+      <!-- Simulated events and tenant-scoped ledger -->
       <section id="pl-console" class="pl-console" aria-label="Stripe HMAC Webhook & PostgreSQL RLS Console">
         <div class="pl-console-col">
           <div class="pl-col-head">
             <div>
-              <span class="pl-kpi-label">POST /v1/webhooks/stripe</span>
-              <h2 class="pl-col-title">Stripe HMAC Ingest &amp; RLS Isolation Tester</h2>
+              <h2 class="pl-col-title">Event activity</h2>
+              <p>Simulated Stripe HMAC ingestion and RLS checks.</p>
             </div>
           </div>
 
           <div class="pl-action-row">
-            <button type="button" id="pl-btn-invoice" class="pl-outline-btn">+ Ingest invoice.paid (+$48,000)</button>
-            <button type="button" id="pl-btn-debit" class="pl-outline-btn">+ Ingest infra.settlement (-$32,500)</button>
-            <button type="button" id="pl-btn-rls-attack" class="pl-outline-btn">Test Cross-Tenant RLS Block</button>
+            <button type="button" id="pl-btn-invoice" class="pl-outline-btn">Add invoice · +$48K</button>
+            <button type="button" id="pl-btn-debit" class="pl-outline-btn">Settle infrastructure · −$32.5K</button>
+            <button type="button" id="pl-btn-rls-attack" class="pl-outline-btn">Test tenant isolation</button>
           </div>
 
           <ul id="pl-webhook-feed" class="pl-webhook-feed" aria-live="polite" aria-label="Verified Webhook Event Stream"></ul>
@@ -113,8 +116,8 @@
         <div class="pl-console-col pl-console-col-right">
           <div class="pl-col-head">
             <div>
-              <span class="pl-kpi-label">PostgreSQL 16 Force Row-Level Security</span>
-              <h2 class="pl-col-title">Tenant Scoped Treasury Ledger</h2>
+              <h2 class="pl-col-title">Treasury ledger</h2>
+              <p>Entries are scoped to the selected tenant.</p>
             </div>
           </div>
 
@@ -122,7 +125,7 @@
             SET LOCAL app.current_tenant_id = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
           </div>
 
-          <div class="pl-table-scroll">
+          <div class="pl-table-scroll" tabindex="0" role="region" aria-label="Scrollable treasury ledger">
             <table id="pl-ledger-table" class="pl-ledger-table" aria-label="Tenant Scoped Treasury Entries">
               <thead>
                 <tr>
@@ -143,12 +146,12 @@
     <footer class="pl-footer">
       <div class="pl-footer-brand">
         <img src="../../brand/velomesh-icon-tile.svg" alt="VeloMesh" width="16" height="16" class="pl-vm-badge-icon" />
-        <span>VeloMesh example demo · Institutional Indigo &amp; Treasury Emerald Tokens</span>
+        <span>Built with VeloMesh · Browser simulation</span>
       </div>
-      <span class="pl-footer-meta">FastAPI + PostgreSQL 16 Force RLS + Stripe HMAC</span>
+      <span class="pl-footer-meta">Models FastAPI · PostgreSQL RLS · Stripe HMAC</span>
     </footer>
   </div>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=apple-v5" defer></script>
 </body>
 </html>
