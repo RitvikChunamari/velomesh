@@ -644,11 +644,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.dataset.theme = mode;
     themeBtn?.setAttribute('aria-pressed', String(mode === 'dark'));
     themeBtn?.setAttribute('aria-label', mode === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
-    metaTheme?.setAttribute('content', mode === 'dark' ? '#161617' : '#ffffff');
+    metaTheme?.setAttribute('content', mode === 'dark' ? '#000000' : '#ffffff');
     syncDemoTheme();
   }
-  let storedTheme = 'light';
-  try { if (localStorage.getItem('velomesh-theme') === 'dark') storedTheme = 'dark'; } catch {}
+  let storedTheme = 'dark';
+  try { if (localStorage.getItem('velomesh-theme') === 'light') storedTheme = 'light'; } catch {}
   applyTheme(storedTheme);
   demoFrame?.addEventListener('load', syncDemoTheme);
   themeBtn?.addEventListener('click', () => {

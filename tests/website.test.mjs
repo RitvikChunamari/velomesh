@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readWeb = (name) => fs.readFileSync(path.join(ROOT, 'web', name), 'utf8');
 
-test('homepage commits to the approved white, silver and graphite product-page identity', () => {
+test('homepage commits to the approved Black Signal product-page identity', () => {
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
   assert.match(html, /class="product-hero"/);
-  assert.match(html, /One task\.<br\s*\/> The right model for each step\./);
+  assert.match(html, /Keep your coding agent\.<br\s*\/> Route the work across models\./);
   assert.match(css, /--font:\s*-apple-system, BlinkMacSystemFont, system-ui,/);
   assert.match(css, /font-optical-sizing:\s*auto/);
   assert.match(html, /class="product-window"/);
-  for (const token of ['--bg: #ffffff', '--silver: #f5f5f7', '--graphite: #1d1d1f', '--secondary: #6e6e73', '--brand: #0071e3']) {
+  for (const token of ['--bg: #000000', '--surface: #101010', '--ink: #f3f3f2', '--ink-secondary: #bcbcbc', '--brand: #d4efbe']) {
     assert.ok(css.includes(token), `approved token ${token}`);
   }
   assert.match(css, /-apple-system[^;]*system-ui/);
@@ -103,7 +103,7 @@ test('vision heuristic handles empty, vague and elaborated input without treatin
   for (const key of ['domainScore', 'workflowScore', 'aestheticScore']) assert.ok(rich[key] >= 0 && rich[key] <= 100);
 });
 
-test('homepage bootstrap initializes light theme even with no optional widgets', () => {
+test('homepage bootstrap initializes AMOLED dark theme even with no optional widgets', () => {
   let bootstrap;
   const document = {
     addEventListener(name, callback) { if (name === 'DOMContentLoaded') bootstrap = callback; },
@@ -114,7 +114,7 @@ test('homepage bootstrap initializes light theme even with no optional widgets',
   vm.runInContext(readWeb('app.js'), vm.createContext({ document, window }));
   assert.equal(typeof bootstrap, 'function');
   assert.doesNotThrow(() => bootstrap());
-  assert.equal(document.documentElement.dataset.theme, 'light');
+  assert.equal(document.documentElement.dataset.theme, 'dark');
 });
 
 test('the first product section contains the routing trace and its fixed example task', () => {
@@ -178,9 +178,9 @@ test('successful copy clears its transient feedback after the confirmation', asy
 test('SEO, real VeloMesh branding and existing Cloudflare protections remain intact', () => {
   const html = readWeb('index.html');
   assert.ok(html.includes('href="https://velomesh.pages.dev/"'));
-  assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5"'));
-  assert.ok(html.includes('href="./styles.css?v=routing-trace-v1"'));
-  assert.ok(html.includes('src="./app.js?v=routing-trace-v1"'));
+  assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=black-signal-v1"'));
+  assert.ok(html.includes('href="./styles.css?v=black-signal-v1"'));
+  assert.ok(html.includes('src="./app.js?v=black-signal-v1"'));
   assert.ok(html.includes('src="./demos/pulseledger/index.html?v=apple-v5"'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('velomesh-icon-tile.svg'));
@@ -206,7 +206,7 @@ test('homepage is visible without motion and animates routing only after a phase
 });
 
 test('Pages and the docs fallback ship identical homepage assets', () => {
-  for (const file of ['index.html', 'styles.css', 'app.js']) {
-    assert.equal(readWeb(file), fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'));
+  for (const file of ['index.html', 'styles.css', 'app.js', 'brand/og-card.svg', 'brand/og-card.png']) {
+    assert.deepEqual(fs.readFileSync(path.join(ROOT, 'web', file)), fs.readFileSync(path.join(ROOT, 'docs', file)));
   }
 });

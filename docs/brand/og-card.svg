@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="VeloMesh v5. One vision. Every layer.">
-  <rect width="1200" height="630" fill="#f5f5f7"/>
-  <rect x="36" y="36" width="1128" height="558" rx="36" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="VeloMesh: Keep your coding agent. Route the work across models.">
+  <rect width="1200" height="630" fill="#000000"/>
+  <path d="M64 124H1136M64 530H1136" stroke="#363636"/>
   <g font-family="-apple-system,BlinkMacSystemFont,Helvetica Neue,Helvetica,Arial,sans-serif">
-    <text x="88" y="110" font-size="28" font-weight="600" fill="#1d1d1f" letter-spacing="-.7">VeloMesh</text>
-    <text x="1112" y="108" font-size="22" font-weight="500" text-anchor="end" fill="#0071e3">v5.0</text>
-    <text x="88" y="280" font-size="76" font-weight="600" fill="#1d1d1f" letter-spacing="-2.5">One vision.</text>
-    <text x="88" y="366" font-size="76" font-weight="600" fill="#1d1d1f" letter-spacing="-2.5">Every layer.</text>
-    <text x="90" y="436" font-size="24" fill="#6e6e73">Models, skills, and verification. Working together.</text>
-    <text x="90" y="548" font-size="19" fill="#6e6e73">velomesh.pages.dev</text>
+    <text x="107" y="94" font-size="26" font-weight="600" fill="#f3f3f2">VeloMesh</text>
+    <text x="64" y="245" font-size="68" font-weight="600" letter-spacing="-3" fill="#f3f3f2">Keep your coding agent.</text>
+    <text x="64" y="323" font-size="68" font-weight="600" letter-spacing="-3" fill="#f3f3f2">Route the work across models.</text>
+    <text x="64" y="576" font-size="22" fill="#bcbcbc">velomesh.pages.dev</text>
   </g>
-  <g transform="translate(830 219)">
-    <rect width="250" height="250" rx="56" fill="#f5f5f7"/>
-    <path d="M42 65h31l35 68q17 30 34 0l35-68h31l-62 119q-21 35-42 0z" fill="#1d1d1f"/>
-    <path d="M87 65h25l6 12q7 14 14 0l6-12h25l-29 55q-9 17-18 0z" fill="#0071e3"/>
-    <circle cx="125" cy="94" r="7" fill="#0071e3"/>
+  <g transform="translate(64 65) scale(.28)">
+    <path d="M8 20H26L49 61.82Q60 81.82 71 61.82L94 20H112L72 92.73Q60 112 48 92.73Z" fill="#f3f3f2"/>
+    <path d="M36 20H51L54.5 26.36Q60 36.36 65.5 26.36L69 20H84L66.5 51.82Q60 63.64 53.5 51.82Z" fill="#d4efbe"/>
+  </g>
+  <g fill="none" stroke="#666666" stroke-width="1.5">
+    <path d="M64 448H220C414 448 426 398 650 398H1136"/>
+    <path d="M64 448H220C414 448 460 430 690 430H1136" stroke="#d4efbe" stroke-width="3"/>
+    <path d="M64 448H220C414 448 510 464 730 464H1136"/>
+    <path d="M64 448H220C414 448 550 496 780 496H1136"/>
   </g>
 </svg>
