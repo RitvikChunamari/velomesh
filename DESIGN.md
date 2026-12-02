@@ -58,7 +58,7 @@ colors:
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    fontSize: "clamp(58px, 7.4vw, 96px)"
+    fontSize: "clamp(48px, 6.35vw, 96px)"
     fontWeight: 600
     lineHeight: 0.99
     letterSpacing: "-0.04em"
@@ -68,6 +68,8 @@ typography:
     fontWeight: 600
     lineHeight: 1.06
     letterSpacing: "-0.04em"
+  routing-heading:
+    fontSize: "clamp(28px, 3.5vw, 40px)"
   body:
     fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
     fontSize: "17px"
@@ -212,11 +214,11 @@ Use the source tokens in `web/styles.css`: white and silver establish the page, 
 
 ## Typography
 
-Use the platform system stack by deliberate brief, with native monospace only for code and measurements. Main body is 17px/1.5. Display text reaches 96px on wide screens and uses a separate 55–76px clamp below 600px. Headings use weight 600, tight but bounded tracking and balanced wraps. Demo type is compact and uses rem units so text can grow. Do not reactivate unused legacy Switzer/font assets.
+Use the platform system stack by deliberate brief, with native monospace only for code and measurements. The root follows the visitor’s default text size with 1.5 line height. Display text reaches 96px on wide screens and uses a 40–56px clamp below 600px. Headings use weight 600, tight but bounded tracking and balanced wraps. Demo type is compact and uses rem units so text can grow. Do not reactivate unused legacy Switzer/font assets.
 
 ## Layout
 
-Homepage chapters use a 1120px maximum container with 96px combined outer clearance; the product window uses a 1200px maximum and 80px combined clearance. Main adaptation points are 1050, 850, 600 and 350px. At narrow widths, the hierarchy becomes single-column, navigation becomes a focus-managed drawer and controls wrap rather than shrink below usable touch sizes.
+Homepage chapters use a 1120px maximum container with 96px combined outer clearance; the hero and routing example share that alignment on desktop. Main adaptation points are 1050, 850, 600 and 350px. At narrow widths, the hierarchy becomes single-column, navigation becomes a focus-managed drawer and controls wrap rather than shrink below usable touch sizes.
 
 The homepage has six chapters rather than a repeated card grid. Demo workspaces retain efficient functional panels and real ledger/revision tables, with focusable internal horizontal scrolling instead of page overflow. Source files are mirrored in `docs/` for the fallback site.
 
@@ -239,7 +241,7 @@ Pills distinguish small actions and selectors. Textareas use 12px corners, funct
 ## Do's and Don'ts
 
 - Do preserve the v5 caveats and distinguish browser simulations from backend evidence.
-- Do leave content visible without JavaScript and keep motion brief, optional and interruptible.
+- Do leave content visible without JavaScript. Skip entrance effects on scroll, decorative loops, and artificial loading screens; use brief feedback for actions such as changing the routing phase.
 - Do honor reduced motion, reduced transparency, increased contrast and forced-color modes.
 - Do cache-bust changed CSS, scripts, demo entry points and long-lived social images together.
 - Don't add repeated icon-card feature walls, nested decorative cards, gradient headlines, neon glows or all-caps section numbering.

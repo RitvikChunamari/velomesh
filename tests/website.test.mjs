@@ -12,7 +12,9 @@ test('homepage commits to the approved white, silver and graphite product-page i
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
   assert.match(html, /class="product-hero"/);
-  assert.match(html, /One vision\.<br\s*\/>Every layer\./);
+  assert.match(html, /Route coding tasks to<br class="hero-break"\s*\/> different models\./);
+  assert.match(css, /--font:\s*-apple-system, BlinkMacSystemFont, system-ui,/);
+  assert.match(css, /font-optical-sizing:\s*auto/);
   assert.match(html, /class="product-window"/);
   for (const token of ['--bg: #ffffff', '--silver: #f5f5f7', '--graphite: #1d1d1f', '--secondary: #6e6e73', '--brand: #0071e3']) {
     assert.ok(css.includes(token), `approved token ${token}`);
@@ -161,8 +163,8 @@ test('SEO, real VeloMesh branding and existing Cloudflare protections remain int
   const html = readWeb('index.html');
   assert.ok(html.includes('href="https://velomesh.pages.dev/"'));
   assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5"'));
-  assert.ok(html.includes('href="./styles.css?v=apple-v5-motion"'));
-  assert.ok(html.includes('src="./app.js?v=apple-v5-motion"'));
+  assert.ok(html.includes('href="./styles.css?v=sf-refinement"'));
+  assert.ok(html.includes('src="./app.js?v=sf-refinement"'));
   assert.ok(html.includes('src="./demos/pulseledger/index.html?v=apple-v5"'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('velomesh-icon-tile.svg'));
@@ -175,18 +177,20 @@ test('SEO, real VeloMesh branding and existing Cloudflare protections remain int
   }
 });
 
-test('motion graphics preserve no-JS visibility, reduced-motion safety, and fine-pointer hover isolation', () => {
+test('homepage is visible without motion and animates routing only after a phase change', () => {
   const html = readWeb('index.html');
   const css = readWeb('styles.css');
   const js = readWeb('app.js');
-  assert.ok(html.includes('id="vm-preloader"'), 'keynote preloader present');
-  assert.ok(html.includes('id="hero-motion-stage"'), 'hero vector motion stage present');
-  assert.ok(html.includes('data-route-pulse="architecture"'), 'live SVG route pulse overlay present');
-  assert.ok(html.includes('id="scroll-progress-bar"'), 'scroll progress rail present');
-  assert.doesNotMatch(css, /transition:\s*all\b/i, 'never use transition: all');
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)/, 'hover animations isolated to fine pointers');
-  assert.match(css, /\.vm-preloader\s*\{[^}]*display:\s*none\s*!important/, 'preloader disabled under reduced motion');
-  assert.match(css, /html\.vm-motion-ready\s+\[data-reveal\]/, 'scroll reveals gated progressively behind JS');
-  assert.match(js, /initMotionChoreography/, 'motion choreography wired on bootstrap');
-  assert.match(js, /dataset\.paused/, 'offscreen loops pause automatically');
+  assert.doesNotMatch(html + css + js, /vm-preloader|hero-motion-stage|scroll-progress-bar|magnetic-cta|data-reveal|initMotionChoreography/);
+  assert.doesNotMatch(css, /animation:[^;{}]*infinite|transition:\s*all\b/i);
+  assert.match(html, /data-route-pulse="architecture"/);
+  assert.match(css, /\.routing-scene\.is-routing\[data-phase=/);
+  assert.match(js, /pulseMotionClass\(scene, 'is-routing'/);
+  assert.match(js, /prefers-reduced-motion: reduce/);
+});
+
+test('Pages and the docs fallback ship identical homepage assets', () => {
+  for (const file of ['index.html', 'styles.css', 'app.js']) {
+    assert.equal(readWeb(file), fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'));
+  }
 });
