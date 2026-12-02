@@ -514,7 +514,12 @@ function initModelOrchestratorAction() {
     if (frameEl) frameEl.dataset.phase = t.phase;
     const scene = document.getElementById('routing-scene');
     if (scene) scene.dataset.phase = t.phase;
-
+    if (pulse) {
+      pulseMotionClass(frameEl, 'is-routing', 380);
+      pulseMotionClass(selectedTab, 'just-activated', 540);
+      pulseMotionClass(phaseEl, 'is-updating', 260);
+      pulseMotionClass(modelEl, 'is-updating', 260);
+    }
   }
 
   harnessBtns.forEach((btn) => {
@@ -564,6 +569,7 @@ async function copyText(text, button, idleLabel, status, target) {
     await navigator.clipboard.writeText(text);
     button.textContent = 'Copied';
     feedback.textContent = 'Copied to clipboard.';
+    pulseMotionClass(button, 'is-copied', 280);
   } catch {
     button.textContent = 'Select & copy';
     feedback.textContent = 'Clipboard unavailable. The text is selected; use your device’s Copy command.';
@@ -613,6 +619,7 @@ function initAccessibleTabs() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initMotionChoreography();
   initNavbarDropdowns();
   initModelOrchestratorAction();
   initSuperToolLab();
@@ -724,6 +731,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentBlueprint = 'treasury';
   let currentLayer = 'frontend';
   let currentCodeText = '';
+  let workbenchInitialized = false;
   const promptInput = document.getElementById('synth-prompt-input');
   const skillsStrip = document.getElementById('active-skills-strip');
   const codeOutput = document.getElementById('workbench-code-output');
@@ -794,7 +802,9 @@ document.addEventListener('DOMContentLoaded', () => {
           return `<span class="code-line${highlight}">${escapeHtml(line) || ' '}</span>`;
         })
         .join('');
+      if (workbenchInitialized) pulseMotionClass(codeOutput, 'is-swapping', 240);
     }
+    workbenchInitialized = true;
   }
 
   copyFileBtn?.addEventListener('click', () => copyText(currentCodeText, copyFileBtn, 'Copy File', null, codeOutput));
@@ -1077,6 +1087,7 @@ function initSuperToolLab() {
     }
   };
 
+  let hookInitialized = false;
   function renderHookSpec(id) {
     const item = hookSpecs[id] || hookSpecs.rtk;
     hookBtns.forEach((b) => {
@@ -1086,7 +1097,11 @@ function initSuperToolLab() {
     });
     if (hookEventEl) hookEventEl.textContent = item.event;
     if (hookRepoEl) hookRepoEl.textContent = item.repo;
-    if (hookTraceEl) hookTraceEl.textContent = 'ILLUSTRATIVE TRACE — NOT EXECUTED\n\n' + item.trace;
+    if (hookTraceEl) {
+      hookTraceEl.textContent = 'ILLUSTRATIVE TRACE — NOT EXECUTED\n\n' + item.trace;
+      if (hookInitialized) pulseMotionClass(hookTraceEl, 'is-swapping', 240);
+    }
+    hookInitialized = true;
   }
 
   hookBtns.forEach((btn) => {
@@ -1095,4 +1110,217 @@ function initSuperToolLab() {
 
   runLocalOptimizer(rawInput?.value || '');
   renderHookSpec('rtk');
+}
+
+const motionTimers = new WeakMap();
+function pulseMotionClass(el, className, durationMs = 300) {
+  if (!el?.classList?.remove || !el?.classList?.add) return;
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  const key = `${className}`;
+  const prev = motionTimers.get(el);
+  if (prev && prev[key]) clearTimeout(prev[key]);
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+  const timer = setTimeout(() => el.classList.remove(className), durationMs);
+  motionTimers.set(el, { ...(prev || {}), [key]: timer });
+}
+
+function initMotionChoreography() {
+  const root = document.documentElement;
+  if (!root?.classList) return;
+  const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const finePointer = Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches);
+
+  // 1. Keynote preloader handoff into hero entrance
+  const preloader = document.getElementById('vm-preloader');
+  const phaseLabel = document.getElementById('vm-preloader-phase');
+  let heroEntered = false;
+  const enterHero = () => {
+    if (heroEntered) return;
+    heroEntered = true;
+    root.classList.add('vm-hero-entered');
+  };
+  const dismissPreloader = (immediate = false) => {
+    if (!preloader) {
+      enterHero();
+      return;
+    }
+    if (immediate) {
+      preloader.classList.add('is-dismissed');
+      preloader.hidden = true;
+      enterHero();
+      return;
+    }
+    preloader.classList.add('is-dismissed');
+    enterHero();
+    setTimeout(() => { preloader.hidden = true; }, 280);
+  };
+
+  if (reducedMotion) {
+    dismissPreloader(true);
+  } else {
+    root.classList.add('vm-motion-ready');
+    if (preloader) {
+      const phaseTimer1 = setTimeout(() => { if (phaseLabel) phaseLabel.textContent = 'Locking session prefix'; }, 340);
+      const phaseTimer2 = setTimeout(() => { if (phaseLabel) phaseLabel.textContent = 'Mesh ready'; }, 660);
+      const enterTimer = setTimeout(enterHero, 820);
+      const doneTimer = setTimeout(() => {
+        preloader.classList.add('is-dismissed');
+        preloader.hidden = true;
+      }, 1220);
+      const skipEarly = () => {
+        clearTimeout(phaseTimer1);
+        clearTimeout(phaseTimer2);
+        clearTimeout(enterTimer);
+        clearTimeout(doneTimer);
+        dismissPreloader(false);
+      };
+      preloader.addEventListener('click', skipEarly, { once: true });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !preloader.hidden) skipEarly();
+      });
+    } else {
+      enterHero();
+    }
+  }
+
+  // 2. Scroll progress hairline, nav elevation, and subtle hero conduit parallax
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const navbar = document.getElementById('site-navbar');
+  const heroStage = document.getElementById('hero-motion-stage');
+  const reveals = [...document.querySelectorAll('[data-reveal]')];
+  const revealInViewport = () => {
+    const cutoff = (window.innerHeight || 900) * 0.96;
+    reveals.forEach((el) => {
+      if (el.dataset.reveal === 'visible') return;
+      const rect = el.getBoundingClientRect?.();
+      if (rect && rect.top < cutoff && rect.bottom > 0) el.dataset.reveal = 'visible';
+    });
+  };
+  let scrollTicking = false;
+  const syncScrollChrome = () => {
+    scrollTicking = false;
+    const docEl = document.documentElement;
+    const scrollY = window.scrollY || docEl.scrollTop || 0;
+    const maxScroll = Math.max(1, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+    if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    if (navbar) navbar.dataset.scrolled = scrollY > 24 ? 'true' : 'false';
+    if (heroStage && !reducedMotion && scrollY < 800) {
+      heroStage.style.transform = `translate3d(0, ${(scrollY * 0.14).toFixed(1)}px, 0)`;
+    }
+    revealInViewport();
+  };
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('scroll', () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncScrollChrome);
+      else syncScrollChrome();
+    }, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(syncScrollChrome, 40));
+    syncScrollChrome();
+  }
+
+  // 3. Scroll-choreographed chapter reveals & offscreen loop pausing
+  if (reducedMotion || typeof IntersectionObserver !== 'function') {
+    reveals.forEach((el) => { el.dataset.reveal = 'visible'; });
+  } else {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.dataset.reveal = 'visible';
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    revealInViewport();
+    reveals.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') revealObserver.observe(el);
+    });
+
+    const pauseTargets = [heroStage, document.getElementById('routing-scene'), document.querySelector('.install-orbit-wrap')].filter(Boolean);
+    if (pauseTargets.length) {
+      const loopObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.dataset.paused = entry.isIntersecting ? 'false' : 'true';
+        });
+      }, { threshold: 0.02 });
+      pauseTargets.forEach((target) => loopObserver.observe(target));
+    }
+  }
+
+  // 4. Fine-pointer tactile interactions (element-local spotlight, damped-spring tilt & magnetic CTA)
+  if (!finePointer || reducedMotion || typeof requestAnimationFrame !== 'function') return;
+
+  const spotlightItems = document.querySelectorAll('.orch-turn-btn, .hook-select-btn, .flow-step-btn, .file-btn, .preset-btn');
+  spotlightItems.forEach((item) => {
+    item.addEventListener('pointermove', (e) => {
+      const rect = item.getBoundingClientRect();
+      item.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      item.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    }, { passive: true });
+  });
+
+  const productWindow = document.getElementById('product-window');
+  if (productWindow) {
+    let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0, rafId = 0;
+    const stepTilt = () => {
+      curRx += (targetRx - curRx) * 0.1;
+      curRy += (targetRy - curRy) * 0.1;
+      if (Math.abs(targetRx - curRx) < 0.015 && Math.abs(targetRy - curRy) < 0.015) {
+        curRx = targetRx;
+        curRy = targetRy;
+        productWindow.style.transform = curRx === 0 && curRy === 0 ? '' : `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+        rafId = 0;
+        return;
+      }
+      productWindow.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+      rafId = requestAnimationFrame(stepTilt);
+    };
+    const kickTilt = () => { if (!rafId) rafId = requestAnimationFrame(stepTilt); };
+    productWindow.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const rect = productWindow.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      targetRx = -ny * 1.4;
+      targetRy = nx * 1.8;
+      kickTilt();
+    }, { passive: true });
+    productWindow.addEventListener('pointerleave', () => {
+      targetRx = 0;
+      targetRy = 0;
+      kickTilt();
+    });
+  }
+
+  document.querySelectorAll('.magnetic-cta').forEach((btn) => {
+    let tx = 0, ty = 0, cx = 0, cy = 0, magRaf = 0;
+    const stepMag = () => {
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      if (Math.abs(tx - cx) < 0.05 && Math.abs(ty - cy) < 0.05) {
+        cx = tx;
+        cy = ty;
+        btn.style.transform = cx === 0 && cy === 0 ? '' : `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+        magRaf = 0;
+        return;
+      }
+      btn.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+      magRaf = requestAnimationFrame(stepMag);
+    };
+    btn.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const rect = btn.getBoundingClientRect();
+      tx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 7;
+      ty = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 5;
+      if (!magRaf) magRaf = requestAnimationFrame(stepMag);
+    }, { passive: true });
+    btn.addEventListener('pointerleave', () => {
+      tx = 0;
+      ty = 0;
+      if (!magRaf) magRaf = requestAnimationFrame(stepMag);
+    });
+  });
 }

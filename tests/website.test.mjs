@@ -161,8 +161,8 @@ test('SEO, real VeloMesh branding and existing Cloudflare protections remain int
   const html = readWeb('index.html');
   assert.ok(html.includes('href="https://velomesh.pages.dev/"'));
   assert.ok(html.includes('content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5"'));
-  assert.ok(html.includes('href="./styles.css?v=apple-v5"'));
-  assert.ok(html.includes('src="./app.js?v=apple-v5"'));
+  assert.ok(html.includes('href="./styles.css?v=apple-v5-motion"'));
+  assert.ok(html.includes('src="./app.js?v=apple-v5-motion"'));
   assert.ok(html.includes('src="./demos/pulseledger/index.html?v=apple-v5"'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('velomesh-icon-tile.svg'));
@@ -173,4 +173,20 @@ test('SEO, real VeloMesh branding and existing Cloudflare protections remain int
     assert.ok(readWeb('_redirects').includes(`/${demo} /demos/${demo}/ 301`));
     assert.ok(readWeb('sitemap.xml').includes(`https://velomesh.pages.dev/demos/${demo}/`));
   }
+});
+
+test('motion graphics preserve no-JS visibility, reduced-motion safety, and fine-pointer hover isolation', () => {
+  const html = readWeb('index.html');
+  const css = readWeb('styles.css');
+  const js = readWeb('app.js');
+  assert.ok(html.includes('id="vm-preloader"'), 'keynote preloader present');
+  assert.ok(html.includes('id="hero-motion-stage"'), 'hero vector motion stage present');
+  assert.ok(html.includes('data-route-pulse="architecture"'), 'live SVG route pulse overlay present');
+  assert.ok(html.includes('id="scroll-progress-bar"'), 'scroll progress rail present');
+  assert.doesNotMatch(css, /transition:\s*all\b/i, 'never use transition: all');
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)/, 'hover animations isolated to fine pointers');
+  assert.match(css, /\.vm-preloader\s*\{[^}]*display:\s*none\s*!important/, 'preloader disabled under reduced motion');
+  assert.match(css, /html\.vm-motion-ready\s+\[data-reveal\]/, 'scroll reveals gated progressively behind JS');
+  assert.match(js, /initMotionChoreography/, 'motion choreography wired on bootstrap');
+  assert.match(js, /dataset\.paused/, 'offscreen loops pause automatically');
 });

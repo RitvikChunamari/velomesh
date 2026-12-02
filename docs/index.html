@@ -26,12 +26,39 @@
   <meta name="twitter:description" content="Unified platform skills, prompt optimizer, RTK hooks &amp; live multi-model switching (velomesh/auto)." />
   <meta name="twitter:image" content="https://velomesh.pages.dev/brand/og-card.png?v=apple-v5" />
 
-  <link rel="stylesheet" href="./styles.css?v=apple-v5" />
+  <link rel="stylesheet" href="./styles.css?v=apple-v5-motion" />
 </head>
 <body id="top">
   <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="vm-preloader" class="vm-preloader" aria-hidden="true">
+    <div class="vm-preloader-stage">
+      <svg class="vm-preloader-svg" width="200" height="200" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+        <circle class="vm-boot-orbit vm-boot-orbit-outer" cx="120" cy="120" r="102" stroke="var(--rule)" stroke-width="1" stroke-dasharray="5 9" />
+        <circle class="vm-boot-orbit vm-boot-orbit-arc" cx="120" cy="120" r="88" stroke="var(--brand)" stroke-width="1.6" stroke-linecap="round" />
+        <path class="vm-boot-rail vm-boot-rail-1" d="M120 14 V54" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" />
+        <path class="vm-boot-rail vm-boot-rail-2" d="M226 120 H186" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" />
+        <path class="vm-boot-rail vm-boot-rail-3" d="M120 226 V186" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" />
+        <path class="vm-boot-rail vm-boot-rail-4" d="M14 120 H54" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" />
+        <g transform="translate(60 62)">
+          <path class="vm-boot-v-outline" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none" />
+          <path class="vm-boot-v-fill" fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z" />
+          <path class="vm-boot-v-core" fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z" />
+        </g>
+        <circle class="vm-boot-node vm-boot-node-1" cx="120" cy="14" r="3" fill="var(--brand)" />
+        <circle class="vm-boot-node vm-boot-node-2" cx="226" cy="120" r="3" fill="var(--brand)" />
+        <circle class="vm-boot-node vm-boot-node-3" cx="120" cy="226" r="3" fill="var(--brand)" />
+        <circle class="vm-boot-node vm-boot-node-4" cx="14" cy="120" r="3" fill="var(--brand)" />
+      </svg>
+      <div class="vm-preloader-meta">
+        <span class="vm-preloader-wordmark" translate="no">VeloMesh</span>
+        <div class="vm-preloader-rail"><div class="vm-preloader-bar"></div></div>
+        <span class="vm-preloader-phase" id="vm-preloader-phase">Initializing orchestration mesh</span>
+      </div>
+    </div>
+  </div>
   <div class="page-frame">
     <header class="product-nav" id="site-navbar">
+      <div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
       <div class="nav-inner">
         <a href="#top" class="nav-wordmark-link" aria-label="VeloMesh home" translate="no"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg><span>VeloMesh</span></a>
         <nav class="nav-center-shell" aria-label="Primary navigation">
@@ -67,22 +94,45 @@
 
     <main id="main-content">
       <section class="product-hero" data-chapter="vision" aria-labelledby="hero-heading">
-        <h1 id="hero-heading">One vision.<br />Every layer.</h1>
-        <p class="hero-description">Meet VeloMesh. The orchestration layer that brings<br class="desktop-break" /> your coding agents, models and tools together.</p>
-        <div class="hero-actions"><a href="#install-section" class="button-primary">Get VeloMesh</a><a href="#workbench" class="text-link">Explore the demos <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <p class="hero-compatibility">For Claude Code, Cursor, Codex, Copilot, Antigravity and OpenCode.</p>
+        <div class="hero-motion-stage" id="hero-motion-stage" aria-hidden="true">
+          <svg class="hero-mesh-svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" fill="none">
+            <path class="hero-rail" d="M-40 110 C220 110 340 240 540 270 C620 282 670 340 692 520" />
+            <path class="hero-rail" d="M-40 245 C240 245 360 315 560 340 C640 350 684 404 704 520" />
+            <path class="hero-rail" d="M-40 380 C200 380 390 390 580 420 C650 432 696 462 714 520" />
+            <path class="hero-rail" d="M1480 110 C1220 110 1100 240 900 270 C820 282 770 340 748 520" />
+            <path class="hero-rail" d="M1480 245 C1200 245 1080 315 880 340 C800 350 756 404 736 520" />
+            <path class="hero-rail" d="M1480 380 C1240 380 1050 390 860 420 C790 432 744 462 726 520" />
+            <path class="hero-signal hero-signal-1" d="M-40 110 C220 110 340 240 540 270 C620 282 670 340 692 520" />
+            <path class="hero-signal hero-signal-2" d="M1480 110 C1220 110 1100 240 900 270 C820 282 770 340 748 520" />
+            <path class="hero-signal hero-signal-3" d="M-40 245 C240 245 360 315 560 340 C640 350 684 404 704 520" />
+            <path class="hero-signal hero-signal-4" d="M1480 245 C1200 245 1080 315 880 340 C800 350 756 404 736 520" />
+            <circle class="hero-waypoint" cx="320" cy="198" r="3" />
+            <circle class="hero-waypoint" cx="1120" cy="198" r="3" />
+            <circle class="hero-waypoint" cx="360" cy="306" r="2.5" />
+            <circle class="hero-waypoint" cx="1080" cy="306" r="2.5" />
+          </svg>
+        </div>
+        <div class="hero-content">
+          <h1 id="hero-heading" class="hero-stagger hero-stagger-1">One vision.<br />Every layer.</h1>
+          <p class="hero-description hero-stagger hero-stagger-2">Meet VeloMesh. The orchestration layer that brings<br class="desktop-break" /> your coding agents, models and tools together.</p>
+          <div class="hero-actions hero-stagger hero-stagger-3"><a href="#install-section" class="button-primary magnetic-cta">Get VeloMesh</a><a href="#workbench" class="text-link">Explore the demos <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          <p class="hero-compatibility hero-stagger hero-stagger-4">For Claude Code, Cursor, Codex, Copilot, Antigravity and OpenCode.</p>
+        </div>
       </section>
 
       <section id="model-orchestrator" class="orchestration-chapter" data-chapter="orchestration" aria-labelledby="orchestration-heading">
-        <div class="product-window">
+        <div class="product-window" id="product-window">
           <div class="window-bar"><span class="window-brand"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg> VeloMesh</span><span>Interactive routing example</span><span class="version-label">v5.0</span></div>
           <div class="routing-scene" id="routing-scene" data-phase="architecture">
-            <div class="vision-origin"><span>Your product vision</span><p>“Build a treasury platform for startup finance teams.”</p></div>
+            <div class="vision-origin"><span>Your product vision</span><p>“Build a treasury platform for startup finance teams.”</p><svg class="vision-conduit" viewBox="0 0 64 16" fill="none" aria-hidden="true"><line class="vision-conduit-base" x1="0" y1="8" x2="64" y2="8" /><line class="vision-conduit-pulse" x1="0" y1="8" x2="64" y2="8" /></svg></div>
             <div class="route-junction" id="orch-action-frame" data-phase="architecture">
-              <svg id="orch-action-logo" width="120" height="120" viewBox="0 0 120 120" fill="none" role="img" aria-label="VeloMesh routes one vision across specialist phases"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg>
+              <div class="route-core-orbit">
+                <svg class="core-orbit-ring" viewBox="0 0 180 180" fill="none" aria-hidden="true"><circle class="core-orbit-track" cx="90" cy="90" r="82" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 8" /><path class="core-orbit-indicator" d="M90 8 A82 82 0 0 1 168 64" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" /></svg>
+                <svg id="orch-action-logo" width="120" height="120" viewBox="0 0 120 120" fill="none" role="img" aria-label="VeloMesh routes one vision across specialist phases"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg>
+              </div>
               <strong>velomesh/auto</strong><span>One coordinated workflow</span>
             </div>
-            <svg class="route-connections" viewBox="0 0 400 400" preserveAspectRatio="none" fill="none" aria-hidden="true"><path data-route="architecture" d="M0 200H110Q150 200 150 160V65Q150 40 180 40H400"/><path data-route="frontend" d="M0 200H110Q210 200 210 155V147Q210 147 250 147H400"/><path data-route="fast" d="M0 200H110Q210 200 210 245V253Q210 253 250 253H400"/><path data-route="review" d="M0 200H110Q150 200 150 240V335Q150 360 180 360H400"/></svg>
+            <svg class="route-connections" viewBox="0 0 400 400" preserveAspectRatio="none" fill="none" aria-hidden="true"><path data-route="architecture" d="M0 200H110Q150 200 150 160V65Q150 40 180 40H400"/><path data-route="frontend" d="M0 200H110Q210 200 210 155V147Q210 147 250 147H400"/><path data-route="fast" d="M0 200H110Q210 200 210 245V253Q210 253 250 253H400"/><path data-route="review" d="M0 200H110Q150 200 150 240V335Q150 360 180 360H400"/><path class="route-pulse" data-route-pulse="architecture" d="M0 200H110Q150 200 150 160V65Q150 40 180 40H400"/><path class="route-pulse" data-route-pulse="frontend" d="M0 200H110Q210 200 210 155V147Q210 147 250 147H400"/><path class="route-pulse" data-route-pulse="fast" d="M0 200H110Q210 200 210 245V253Q210 253 250 253H400"/><path class="route-pulse" data-route-pulse="review" d="M0 200H110Q150 200 150 240V335Q150 360 180 360H400"/></svg>
             <div class="orch-turn-list" role="tablist" aria-label="Explore routing phases" aria-orientation="vertical">
               <button type="button" id="turn-architecture" class="orch-turn-btn active" role="tab" aria-selected="true" aria-controls="routing-detail" data-orch-turn="0"><span class="route-node" aria-hidden="true"></span><span><strong>Architecture</strong><span>Reason through the foundations.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button type="button" id="turn-frontend" class="orch-turn-btn" role="tab" aria-selected="false" aria-controls="routing-detail" tabindex="-1" data-orch-turn="1"><span class="route-node" aria-hidden="true"></span><span><strong>Interface</strong><span>Give the vision its shape.</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -107,7 +157,7 @@
             <dl class="routing-transport"><div><dt>Example transport</dt><dd id="orch-active-transport">Codex CLI -m gpt-6.2-sol</dd></div><div><dt>Example headers</dt><dd id="orch-active-headers">X-VeloMesh-Model: gpt-6.2-sol</dd></div></dl>
           </details>
         </div>
-        <div class="orchestration-caption">
+        <div class="orchestration-caption" data-reveal>
           <h2 id="orchestration-heading">Different strengths.<br />One flow.</h2>
           <div><p>Choose <code>velomesh/auto</code>. Let the phase guide the model, with your skills, tools and instructions working together.</p><p class="caption-note">This trace is illustrative, not live host telemetry. Model IDs are examples, not an availability list. Cache-aware session retention can prevent a switch.</p></div>
         </div>
@@ -115,8 +165,8 @@
 
       <section id="v5-engine" class="engineering-chapter" data-chapter="engineering" aria-labelledby="v5-heading">
         <div class="chapter-width engineering-layout">
-          <div class="engineering-intro"><h2 id="v5-heading">Powerful by design.<br />Accountable<br class="desktop-break" /> by default.</h2><p>Meet the v5 engine. Stable sessions. Measured routing. Verification that can say no.</p><a class="text-link" href="https://github.com/RitvikChunamari/velomesh#v50--zero-cache-bust-empirical-cross-harness-engine">Read the engineering details <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-          <div class="v5-list"><details><summary>Prefix-locked sessions<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Reuse the session ID to keep static instructions and tool schemas stable; dynamic context goes at the latest user-message tail. Prefix drift returns HTTP 409. A warm session can retain its orchestrator instead of switching; an unchanged prefix is not proof of a provider cache hit. Sessions expire after one hour idle and restart cold.</p></details>
+          <div class="engineering-intro" data-reveal><h2 id="v5-heading">Powerful by design.<br />Accountable<br class="desktop-break" /> by default.</h2><p>Meet the v5 engine. Stable sessions. Measured routing. Verification that can say no.</p><a class="text-link" href="https://github.com/RitvikChunamari/velomesh#v50--zero-cache-bust-empirical-cross-harness-engine">Read the engineering details <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          <div class="v5-list" data-reveal><details><summary>Prefix-locked sessions<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Reuse the session ID to keep static instructions and tool schemas stable; dynamic context goes at the latest user-message tail. Prefix drift returns HTTP 409. A warm session can retain its orchestrator instead of switching; an unchanged prefix is not proof of a provider cache hit. Sessions expire after one hour idle and restart cold.</p></details>
 <details><summary>Strict routing &amp; adaptive harness<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Architecture and security do not silently fall back to small or unknown-capability models. Real upstream failures return HTTP 503; simulation requires <code>--simulate</code>. For small or local models, optional catalog blocks are removed while core tools and instructions remain; oversized core harnesses are rejected. The 4,000-token bound uses conservative UTF-8 byte accounting, includes dynamic tails and excludes conversation history.</p></details>
 <details><summary>Empirical routing<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Five verified, priced observations per model, repository and phase are required before selecting the cheapest passing model. Unknown costs and cache results remain unknown; simulation and skipped-only or unrecognized test runs do not qualify. Test execution still requires <code>AGENT_FUSION_ENABLE_CHECKS=1</code>.</p></details>
 <details><summary>Rule lock<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Managed blocks synchronize across Claude, Cursor, Codex, Copilot and Antigravity rules. Conflicting edits fail with section diffs; text outside managed markers is preserved. <code>sync-rules --check</code> does not write.</p></details>
@@ -126,9 +176,9 @@
       </section>
 
       <section id="super-tool-lab" class="lab-chapter chapter-width" data-chapter="tools" aria-labelledby="lab-heading">
-        <div class="section-intro"><h2 id="lab-heading">A little clarity.<br />A better starting point.</h2><p>Try a prompt. Explore a hook. See what a more considered workflow looks like.</p></div>
+        <div class="section-intro" data-reveal><h2 id="lab-heading">A little clarity.<br />A better starting point.</h2><p>Try a prompt. Explore a hook. See what a more considered workflow looks like.</p></div>
         <p class="demo-disclaimer">Local, illustrative examples. This demo does not inspect your installed skills or execute hooks.</p>
-        <div class="super-tool-console">
+        <div class="super-tool-console" data-reveal>
           <div id="prompt-optimizer-console" class="optimizer-pane">
             <h3>Give your idea a head start.</h3>
             <div class="opt-sample-row" role="group" aria-label="Prompt examples">
@@ -172,9 +222,9 @@
       </section>
 
       <section id="workbench" class="workbench-chapter" data-chapter="demos" aria-labelledby="workbench-heading">
-        <div class="chapter-width"><div class="section-intro"><h2 id="workbench-heading">Explore the possibilities.</h2><p>Go beyond the blueprint.<br />Get a feel for the finished interface.</p></div>
+        <div class="chapter-width"><div class="section-intro" data-reveal><h2 id="workbench-heading">Explore the possibilities.</h2><p>Go beyond the blueprint.<br />Get a feel for the finished interface.</p></div>
           <p class="demo-disclaimer">Illustrative, prewritten blueprint snippets and interactive demo apps. Editing the prompt selects an example; it does not generate or verify a project.</p>
-          <div class="workbench-frame">
+          <div class="workbench-frame" data-reveal>
             <div class="workbench-presets" role="group" aria-label="Product examples"><button type="button" class="preset-btn active" aria-pressed="true" data-blueprint="treasury"><strong>PulseLedger</strong><span>Treasury platform</span></button><button type="button" class="preset-btn" aria-pressed="false" data-blueprint="webglStudio"><strong>Kinetix</strong><span>Collaborative shader studio</span></button><button type="button" class="preset-btn" aria-pressed="false" data-blueprint="clinical"><strong>AetherMD</strong><span>Clinical blueprint only</span></button></div>
             <p id="wb-blueprint-note" class="blueprint-note" hidden>AetherMD is a blueprint only. Choose PulseLedger or Kinetix to explore an interactive app.</p>
             <div id="workbench-live-demo" class="wb-live-demo">
@@ -190,8 +240,8 @@
       </section>
 
       <section id="closing-cta" class="install-chapter" data-chapter="install" aria-labelledby="install-heading">
-        <div class="install-intro"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg><h2 id="install-heading">Your next idea.<br />Bring it together.</h2><p>Keep the agents you use.<br />Connect the capabilities you need.</p></div>
-        <div id="install-section" class="installer-wrap"><h3>Install VeloMesh.</h3><div class="installer-controls"><div class="pill-switch" role="tablist" aria-label="Installer platform"><button type="button" id="os-unix" class="os-tab-btn active" role="tab" aria-selected="true" aria-controls="install-command-panel" data-os="unix">macOS / Linux</button><button type="button" id="os-windows" class="os-tab-btn" role="tab" aria-selected="false" aria-controls="install-command-panel" tabindex="-1" data-os="windows">Windows PowerShell</button></div><button type="button" id="copy-install-btn" class="button-primary">Copy Command</button></div><div class="cmd-line-box" id="install-command-panel" role="tabpanel" aria-labelledby="os-unix" tabindex="0"><code id="install-cmd-code">curl -fsSL https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.sh | bash</code></div><p id="copy-status-live" class="copy-status" role="status" aria-live="polite"></p><p class="installer-note">Runs a remote installer. Review <a href="https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.sh">install.sh</a> or <a href="https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.ps1">install.ps1</a> before running. Requires Node.js 18+ and Python 3.9+.</p></div>
+        <div class="install-intro" data-reveal><div class="install-orbit-wrap"><svg class="install-orbit-ring" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="54" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 7" /><path d="M60 6 A54 54 0 0 1 114 60" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" /></svg><svg class="install-mark" width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg></div><h2 id="install-heading">Your next idea.<br />Bring it together.</h2><p>Keep the agents you use.<br />Connect the capabilities you need.</p></div>
+        <div id="install-section" class="installer-wrap" data-reveal><h3>Install VeloMesh.</h3><div class="installer-controls"><div class="pill-switch" role="tablist" aria-label="Installer platform"><button type="button" id="os-unix" class="os-tab-btn active" role="tab" aria-selected="true" aria-controls="install-command-panel" data-os="unix">macOS / Linux</button><button type="button" id="os-windows" class="os-tab-btn" role="tab" aria-selected="false" aria-controls="install-command-panel" tabindex="-1" data-os="windows">Windows PowerShell</button></div><button type="button" id="copy-install-btn" class="button-primary magnetic-cta">Copy Command</button></div><div class="cmd-line-box" id="install-command-panel" role="tabpanel" aria-labelledby="os-unix" tabindex="0"><code id="install-cmd-code">curl -fsSL https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.sh | bash</code></div><p id="copy-status-live" class="copy-status" role="status" aria-live="polite"></p><p class="installer-note">Runs a remote installer. Review <a href="https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.sh">install.sh</a> or <a href="https://raw.githubusercontent.com/RitvikChunamari/velomesh/main/install.ps1">install.ps1</a> before running. Requires Node.js 18+ and Python 3.9+.</p></div>
         <a class="text-link" href="https://github.com/RitvikChunamari/velomesh">Read the documentation <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </section>
     </main>
@@ -199,6 +249,6 @@
     <footer id="site-footer" class="site-footer"><div class="chapter-width"><div class="footer-top"><a href="#top" class="nav-wordmark-link" translate="no"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg><span>VeloMesh</span></a><p>One vision. Every layer.</p></div><div class="footer-links"><nav aria-label="Explore"><a href="#model-orchestrator">Orchestration</a><a href="#v5-engine">Inside v5</a><a href="#super-tool-lab">Tools</a><a href="#workbench">Demos</a></nav><nav aria-label="Resources"><a href="https://github.com/RitvikChunamari/velomesh">GitHub</a><a href="https://github.com/RitvikChunamari/velomesh/blob/main/LICENSE">MIT License</a><a href="#install-section">Install</a><button type="button" id="hwf-back-to-top">Back to top</button></nav></div><p class="footer-note">VeloMesh is an independent project. Product names belong to their respective owners. Browser examples are illustrative, not live service execution.</p></div></footer>
   </div>
   <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation" hidden><div class="drawer-top"><span class="nav-wordmark-link"><svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path fill="currentColor" d="M8 20 H26 L49 61.82 Q60 81.82 71 61.82 L94 20 H112 L72 92.73 Q60 112 48 92.73 Z"/><path fill="var(--brand)" d="M36 20 H51 L54.5 26.36 Q60 36.36 65.5 26.36 L69 20 H84 L66.5 51.82 Q60 63.64 53.5 51.82 Z"/></svg>VeloMesh</span><button type="button" id="drawer-close-btn" class="button-secondary">Close</button></div><nav class="drawer-links" aria-label="Mobile navigation"><a href="#model-orchestrator">Orchestration</a><a href="#v5-engine">Inside v5</a><a href="#super-tool-lab">Try the tools</a><a href="#workbench">Explore the demos</a><a href="#vision-spec">Vision clarity</a><a href="#install-section">Get VeloMesh</a><a href="https://github.com/RitvikChunamari/velomesh">Documentation <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav><p>Works with your existing coding agents.</p></div>
-  <script src="./app.js?v=apple-v5" defer></script>
+  <script src="./app.js?v=apple-v5-motion" defer></script>
 </body>
 </html>
